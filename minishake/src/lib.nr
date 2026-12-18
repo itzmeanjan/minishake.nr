@@ -1,3 +1,4 @@
+mod chi_lane;
 mod chunk_layout;
 mod digit_base;
 mod digit_chunks;

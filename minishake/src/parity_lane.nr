@@ -1,8 +1,9 @@
+use crate::chi_lane::ChiLane;
 use crate::chunk_layout::{MAX_PARITY_CHUNK_COUNT, MIN_PARITY_CHUNK_COUNT, PARITY_CHUNK_LAYOUTS};
-use crate::digit_base::{MAX_PARITY_ADDEND_COUNT, PARITY_BASE_POWERS, PARITY_DIGIT_BASE};
+use crate::digit_base::{CHI_BASE_POWERS, MAX_PARITY_ADDEND_COUNT, PARITY_BASE_POWERS, PARITY_DIGIT_BASE};
 use crate::digit_chunks::parity_chunks;
 use crate::keccak_parameters::{BITS_PER_BYTE, LANE_BIT_LEN, LANE_BYTE_LEN};
-use crate::lookup_tables::{byte_in_parity_base, parity_in_parity_base};
+use crate::lookup_tables::{byte_in_parity_base, parity_in_chi_base, parity_in_parity_base};
 
 #[derive(Eq)]
 pub struct ParityLane {
@@ -86,6 +87,10 @@ impl ParitySum {
             unrotated: ParityLane { packed: digits.unrotated },
             rotated: ParityLane { packed: digits.rotated },
         }
+    }
+
+    pub fn rotated_parity_in_chi_base(self, rotation: u32) -> ChiLane {
+        ChiLane { packed: self.map_chunks(rotation, parity_in_chi_base, CHI_BASE_POWERS).rotated }
     }
 
     fn map_chunks(

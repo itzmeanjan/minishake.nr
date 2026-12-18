@@ -38,6 +38,14 @@ fn parity_of_three_lanes_matches_the_word_xor_for_every_keccak_rotation() {
     }
 }
 
+#[test]
+fn random_lanes_match_the_word_xor_and_rotation(first: u32, second: u32, third: u32) {
+    let expected = first ^ second ^ third;
+    let parity = ParitySum::of([first, second, third].map(|word| lane_from_word(word))).parity_with_rotation(1);
+    assert_eq(word_from_lane(parity.unrotated), expected);
+    assert_eq(word_from_lane(parity.rotated), rotate_left(expected, 1));
+}
+
 #[test(should_fail_with = "lane has a digit that is not a bit")]
 fn lane_with_a_digit_above_one_has_no_bytes() {
     let _ = ParityLane { packed: 2 }.to_le_bytes();
