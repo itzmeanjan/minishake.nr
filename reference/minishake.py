@@ -61,12 +61,26 @@ def chi(lanes: list[int]) -> list[int]:
     return mixed_lanes
 
 
-def permute(state: bytearray) -> bytearray:
-    lanes = [int.from_bytes(state[start : start + LANE_BYTE_LEN], "little") for start in range(0, STATE_BYTE_LEN, LANE_BYTE_LEN)]
+def permute(state: list[int]) -> list[int]:
     for round_constant in ROUND_CONSTANTS:
-        lanes = chi(rho_pi(theta(lanes)))
-        lanes[0] ^= round_constant
-    return bytearray(b"".join(lane.to_bytes(LANE_BYTE_LEN, "little") for lane in lanes))
+        state = chi(rho_pi(theta(state)))
+        state[0] ^= round_constant
+    return state
+
+
+def words_from_bytes(data: bytes) -> list[int]:
+    return [int.from_bytes(data[start : start + LANE_BYTE_LEN], "little") for start in range(0, len(data), LANE_BYTE_LEN)]
+
+
+def bytes_from_words(words: list[int]) -> bytes:
+    return b"".join(word.to_bytes(LANE_BYTE_LEN, "little") for word in words)
+
+
+def pad(message: bytes, domain_separator: int, rate: int) -> bytes:
+    padded = bytearray(message) + bytes([domain_separator])
+    padded += bytes(-len(padded) % rate)
+    padded[-1] ^= FINAL_PADDING_BIT
+    return bytes(padded)
 
 
 def minishake(message: bytes, domain_separator: int, capacity: int, output_len: int) -> bytes:
@@ -74,21 +88,20 @@ def minishake(message: bytes, domain_separator: int, capacity: int, output_len: 
         raise ValueError("domain separator must be in the range 0x01 to 0x7f")
 
     rate = STATE_BYTE_LEN - capacity // BITS_PER_BYTE
-    padded = bytearray(message) + bytes([domain_separator])
-    padded += bytes(-len(padded) % rate)
-    padded[-1] ^= FINAL_PADDING_BIT
+    rate_word_count = rate // LANE_BYTE_LEN
+    message_words = words_from_bytes(pad(message, domain_separator, rate))
 
-    state = bytearray(STATE_BYTE_LEN)
-    for block_start in range(0, len(padded), rate):
-        for position in range(rate):
-            state[position] ^= padded[block_start + position]
+    state = [0] * LANE_COUNT
+    for block_start in range(0, len(message_words), rate_word_count):
+        for position in range(rate_word_count):
+            state[position] ^= message_words[block_start + position]
         state = permute(state)
 
-    output = state[:rate]
-    while len(output) < output_len:
+    output_words = state[:rate_word_count]
+    while len(output_words) * LANE_BYTE_LEN < output_len:
         state = permute(state)
-        output += state[:rate]
-    return bytes(output[:output_len])
+        output_words += state[:rate_word_count]
+    return bytes_from_words(output_words)[:output_len]
 
 
 def minishake128(message: bytes, output_len: int, domain_separator: int = DEFAULT_DOMAIN_SEPARATOR) -> bytes:
