@@ -81,15 +81,16 @@ nargo compile --brillig-constraints-check-max-ancestor-distance 100000
 ## Cost
 
 The directory `examples/` contains four example circuits.
-Each example circuit checks that a public 32-byte digest is the MiniSHAKE output for a private message.
+Each example circuit checks that a public digest is the MiniSHAKE output for a private message.
+The digest length in each example circuit is the recommended minimum output size.
 The table shows the cost of each example circuit:
 
-| Function | Message length | Permutation calls | R1CS constraints | Witnesses |
-| --- | ---: | ---: | ---: | ---: |
-| `minishake128` | 64 bytes | 1 | 17,108 | 31,333 |
-| `minishake128` | 128 bytes | 2 | 31,531 | 57,520 |
-| `minishake256` | 64 bytes | 2 | 31,273 | 57,014 |
-| `minishake256` | 128 bytes | 4 | 59,721 | 108,622 |
+| Function | Message length | Digest length | Permutation calls | R1CS constraints | Witnesses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `minishake128` | 64 bytes | 32 bytes | 1 | 17,108 | 31,333 |
+| `minishake128` | 128 bytes | 32 bytes | 2 | 31,531 | 57,520 |
+| `minishake256` | 64 bytes | 64 bytes | 3 | 45,461 | 82,639 |
+| `minishake256` | 128 bytes | 64 bytes | 5 | 73,909 | 134,247 |
 
 The constraint and witness counts are from `nargo` 1.0.0-beta.26 and `provekit-cli` 1.0.3.
 To get the constraint and witness counts for your tool versions, run `make bench`.
