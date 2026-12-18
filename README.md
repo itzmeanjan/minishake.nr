@@ -9,14 +9,14 @@ For a short message, MiniSHAKE needs fewer Boolean operations than SHAKE, standa
 
 The library exposes two functions:
 
-| Function | Capacity | Claimed security | Block size |
-| --- | ---: | ---: | ---: |
-| `minishake128` | 256 bits | 128 bits | 68 bytes |
-| `minishake256` | 512 bits | 256 bits | 36 bytes |
+| Function | Capacity | Claimed security | Block size | Recommended minimum output size |
+| --- | ---: | ---: | ---: | ---: |
+| `minishake128` | 256 bits | 128 bits | 68 bytes | 32 bytes |
+| `minishake256` | 512 bits | 256 bits | 36 bytes | 64 bytes |
 
 The claimed security is the maximum security strength against all attacks.
 For an output of `n` bits, the collision resistance is at most `n/2` bits.
-For 256 bits of collision resistance, use `minishake256` with an output of at least 64 bytes.
+With the recommended minimum output size, the claimed collision resistance is equal to the claimed security.
 
 ## Usage
 
