@@ -32,15 +32,16 @@ jobs:
       - run: make lint
 
   test:
-    name: Library tests
+    name: Library and known answer tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: noir-lang/noirup@v0.1.5
         with:
           toolchain: ${{ env.NARGO_VERSION }}
       - run: make test
+      - run: make test-kats
 
   examples:
     name: Examples
@@ -52,14 +53,3 @@ jobs:
         with:
           toolchain: ${{ env.NARGO_VERSION }}
       - run: make examples
-
-  known-answer-tests:
-    name: Known answer tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: noir-lang/noirup@v0.1.5
-        with:
-          toolchain: ${{ env.NARGO_VERSION }}
-      - run: make test-kats
