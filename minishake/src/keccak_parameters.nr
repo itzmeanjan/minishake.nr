@@ -5,6 +5,7 @@ pub global PLANE_COUNT: u32 = 5;
 pub global LANES_PER_PLANE: u32 = 5;
 pub global LANE_COUNT: u32 = PLANE_COUNT * LANES_PER_PLANE;
 pub global LANE_BIT_LEN: u32 = STATE_BIT_LEN / LANE_COUNT;
+pub global LANE_BYTE_LEN: u32 = LANE_BIT_LEN / BITS_PER_BYTE;
 global LANE_BIT_LEN_LOG2: u32 = exact_log2(LANE_BIT_LEN);
 
 pub global ROUND_COUNT: u32 = 12;
