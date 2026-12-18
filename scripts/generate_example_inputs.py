@@ -5,15 +5,27 @@ PLANE_COUNT = 5
 LANES_PER_PLANE = 5
 LANE_COUNT = PLANE_COUNT * LANES_PER_PLANE
 BITS_PER_BYTE = 8
-FINAL_PADDING_BIT = 0x80
+BYTE_VALUE_COUNT = 1 << BITS_PER_BYTE
+FINAL_PADDING_BIT = 1 << (BITS_PER_BYTE - 1)
 
-LFSR_FEEDBACK = 0x171
-LFSR_TOP_BIT = 0x80
+SINGLE_BIT_LANE_ROUND_COUNT = 12
+ROUNDS_PER_LANE_LEN_DOUBLING = 2
+THETA_ROTATION = 1
+PI_COLUMN_COEFFICIENT = 2
+PI_PLANE_COEFFICIENT = 3
+
+LFSR_BIT_LEN = 8
+LFSR_TOP_BIT = 1 << (LFSR_BIT_LEN - 1)
+LFSR_FEEDBACK_TAPS = (0, 4, 5, 6)
+LFSR_FEEDBACK = (1 << LFSR_BIT_LEN) | sum(1 << tap for tap in LFSR_FEEDBACK_TAPS)
 LFSR_STEPS_PER_ROUND = 7
 
 SHAKE_LANE_BIT_LEN = 64
 SHAKE_ROUND_COUNT = 24
 SHAKE_DOMAIN_SEPARATOR = 0x1F
+SHAKE_REFERENCES = {256: hashlib.shake_128, 512: hashlib.shake_256}
+SHAKE_CHECK_MESSAGE_LENS = range(0, 400, 7)
+SHAKE_CHECK_OUTPUT_LEN = 200
 
 MINISHAKE_LANE_BIT_LEN = 32
 MINISHAKE_ROUND_COUNT = 12
@@ -32,7 +44,7 @@ def rotate_left(lane, rotation, lane_bit_len):
 
 def round_constants(lane_bit_len, round_count):
     lane_len_log2 = lane_bit_len.bit_length() - 1
-    nominal_round_count = 12 + 2 * lane_len_log2
+    nominal_round_count = SINGLE_BIT_LANE_ROUND_COUNT + ROUNDS_PER_LANE_LEN_DOUBLING * lane_len_log2
     lfsr_state = 1
     constants = []
     for _ in range(nominal_round_count):
@@ -52,14 +64,16 @@ def keccak_p(lanes, lane_bit_len, round_count):
         for position, lane in enumerate(lanes):
             parities[position % LANES_PER_PLANE] ^= lane
         lanes = [
-            lane ^ parities[(position - 1) % LANES_PER_PLANE] ^ rotate_left(parities[(position + 1) % LANES_PER_PLANE], 1, lane_bit_len)
+            lane
+            ^ parities[(position - 1) % LANES_PER_PLANE]
+            ^ rotate_left(parities[(position + 1) % LANES_PER_PLANE], THETA_ROTATION, lane_bit_len)
             for position, lane in enumerate(lanes)
         ]
 
         column, plane = 1, 0
         moving_lane = lanes[column]
         for step in range(1, LANE_COUNT):
-            column, plane = plane, (2 * column + 3 * plane) % PLANE_COUNT
+            column, plane = plane, (PI_COLUMN_COEFFICIENT * column + PI_PLANE_COEFFICIENT * plane) % PLANE_COUNT
             position = plane * LANES_PER_PLANE + column
             rotated_lane = rotate_left(moving_lane, step * (step + 1) // 2, lane_bit_len)
             moving_lane, lanes[position] = lanes[position], rotated_lane
@@ -105,16 +119,16 @@ def minishake(message, capacity, output_len):
 
 
 def check_sponge_against_hashlib():
-    for capacity, reference in ((256, hashlib.shake_128), (512, hashlib.shake_256)):
-        for message_len in range(0, 400, 7):
+    for capacity, reference in SHAKE_REFERENCES.items():
+        for message_len in SHAKE_CHECK_MESSAGE_LENS:
             message = counting_bytes(message_len)
-            output = sponge(message, SHAKE_DOMAIN_SEPARATOR, capacity, 200, SHAKE_LANE_BIT_LEN, SHAKE_ROUND_COUNT)
-            if output != reference(message).digest(200):
+            output = sponge(message, SHAKE_DOMAIN_SEPARATOR, capacity, SHAKE_CHECK_OUTPUT_LEN, SHAKE_LANE_BIT_LEN, SHAKE_ROUND_COUNT)
+            if output != reference(message).digest(SHAKE_CHECK_OUTPUT_LEN):
                 raise SystemExit(f"sponge with capacity {capacity} does not match hashlib for {message_len} bytes")
 
 
 def counting_bytes(length):
-    return bytes(position % 256 for position in range(length))
+    return bytes(position % BYTE_VALUE_COUNT for position in range(length))
 
 
 def main():
