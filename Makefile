@@ -13,8 +13,8 @@ test: ## Runs the tests
 	nargo test --workspace
 
 .PHONY: example-inputs
-example-inputs: ## Generates the example inputs with the Python implementation
-	python3 scripts/generate_example_inputs.py
+example-inputs: ## Generates the example inputs with the reference implementation
+	python3 reference/minishake.py
 
 .PHONY: examples
 examples: ## Runs each example with its known answer

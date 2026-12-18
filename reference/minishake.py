@@ -29,10 +29,12 @@ SHAKE_CHECK_OUTPUT_LEN = 200
 
 MINISHAKE_LANE_BIT_LEN = 32
 MINISHAKE_ROUND_COUNT = 12
-MINISHAKE_DEFAULT_DOMAIN_SEPARATOR = 0x01
+MINISHAKE128_CAPACITY = 256
+MINISHAKE256_CAPACITY = 512
+DEFAULT_DOMAIN_SEPARATOR = 0x01
+DOMAIN_SEPARATORS = range(0x01, FINAL_PADDING_BIT)
 
 EXAMPLES_DIRECTORY = Path(__file__).resolve().parent.parent / "examples"
-EXAMPLE_CAPACITIES = {"minishake128": 256, "minishake256": 512}
 EXAMPLE_MESSAGE_LENS = (64, 128)
 EXAMPLE_DIGEST_LEN = 32
 
@@ -114,8 +116,18 @@ def sponge(message, domain_separator, capacity, output_len, lane_bit_len, round_
     return output[:output_len]
 
 
-def minishake(message, capacity, output_len):
-    return sponge(message, MINISHAKE_DEFAULT_DOMAIN_SEPARATOR, capacity, output_len, MINISHAKE_LANE_BIT_LEN, MINISHAKE_ROUND_COUNT)
+def minishake(message, domain_separator, capacity, output_len):
+    if domain_separator not in DOMAIN_SEPARATORS:
+        raise ValueError("domain separator must be in the range 0x01 to 0x7f")
+    return sponge(message, domain_separator, capacity, output_len, MINISHAKE_LANE_BIT_LEN, MINISHAKE_ROUND_COUNT)
+
+
+def minishake128(message, output_len, domain_separator=DEFAULT_DOMAIN_SEPARATOR):
+    return minishake(message, domain_separator, MINISHAKE128_CAPACITY, output_len)
+
+
+def minishake256(message, output_len, domain_separator=DEFAULT_DOMAIN_SEPARATOR):
+    return minishake(message, domain_separator, MINISHAKE256_CAPACITY, output_len)
 
 
 def check_sponge_against_hashlib():
@@ -131,16 +143,16 @@ def counting_bytes(length):
     return bytes(position % BYTE_VALUE_COUNT for position in range(length))
 
 
-def main():
-    check_sponge_against_hashlib()
-    for function_name, capacity in EXAMPLE_CAPACITIES.items():
+def write_example_inputs():
+    for function in (minishake128, minishake256):
         for message_len in EXAMPLE_MESSAGE_LENS:
             message = counting_bytes(message_len)
-            digest = minishake(message, capacity, EXAMPLE_DIGEST_LEN)
-            inputs = f"message = {list(message)}\ndigest = {list(digest)}\n"
-            (EXAMPLES_DIRECTORY / f"{function_name}_{message_len}_bytes" / "Prover.toml").write_text(inputs)
-            print(f"{function_name} {message_len} {digest.hex()}")
+            digest = function(message, EXAMPLE_DIGEST_LEN)
+            example_directory = EXAMPLES_DIRECTORY / f"{function.__name__}_{message_len}_bytes"
+            (example_directory / "Prover.toml").write_text(f"message = {list(message)}\ndigest = {list(digest)}\n")
+            print(f"{function.__name__} {message_len} {digest.hex()}")
 
 
 if __name__ == "__main__":
-    main()
+    check_sponge_against_hashlib()
+    write_example_inputs()
