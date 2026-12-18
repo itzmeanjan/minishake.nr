@@ -58,17 +58,15 @@ The value of `DEFAULT_DOMAIN_SEPARATOR` is `0x01`.
 ## Prerequisites
 
 To use the library in your package, you need only `nargo`.
-To run the `make` commands in this repository, you need more software:
+To run the `make` commands in this repository, you need more dependencies:
 
 | Software | Tested version | Purpose |
 | --- | --- | --- |
 | `nargo`, from [Noir] | 1.0.0-beta.26 | Compiles and tests the Noir code |
 | `provekit-cli`, from [ProveKit] | 1.0.3 | Counts the constraints and witnesses for `make bench` |
-| Python | 3.14.8 | Runs the reference implementation and the generator scripts |
+| Python | 3.14.8 | Runs the reference implementation and the KAT vector generator scripts |
 | GNU Make | 4.4.1 | Runs the `make` commands |
-| OpenSSL | 4.0.3 | Computes the SHA3-256 hashes of the known answer test files |
-
-The Python scripts use only the Python standard library.
+| OpenSSL | 4.0.3 | Computes the SHA3-256 hashes of the KAT files |
 
 ## Benchmarks
 
