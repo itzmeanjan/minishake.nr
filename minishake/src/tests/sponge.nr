@@ -20,9 +20,9 @@ global TWO_BLOCK_MESSAGE_OUTPUT_AT_RATE_99: [u8; VECTOR_LEN] = [
 
 #[test]
 fn outputs_match_the_python_model() {
-    assert_eq(sponge::<68, 0, VECTOR_LEN>([], DOMAIN_SEPARATOR), EMPTY_MESSAGE_OUTPUT_AT_RATE_68);
-    assert_eq(sponge::<36, 36, VECTOR_LEN>(counting_bytes(), DOMAIN_SEPARATOR), TWO_BLOCK_MESSAGE_OUTPUT_AT_RATE_36);
-    assert_eq(sponge::<99, 100, VECTOR_LEN>(counting_bytes(), DOMAIN_SEPARATOR), TWO_BLOCK_MESSAGE_OUTPUT_AT_RATE_99);
+    assert_eq(sponge::<68, DOMAIN_SEPARATOR, 0, VECTOR_LEN>([]), EMPTY_MESSAGE_OUTPUT_AT_RATE_68);
+    assert_eq(sponge::<36, DOMAIN_SEPARATOR, 36, VECTOR_LEN>(counting_bytes()), TWO_BLOCK_MESSAGE_OUTPUT_AT_RATE_36);
+    assert_eq(sponge::<99, DOMAIN_SEPARATOR, 100, VECTOR_LEN>(counting_bytes()), TWO_BLOCK_MESSAGE_OUTPUT_AT_RATE_99);
 }
 
 #[test]
@@ -54,18 +54,18 @@ fn rates_that_split_a_lane_match_the_byte_sponge() {
 fn random_messages_match_the_byte_sponge(message: [u8; 70]) {
     // Safety: the byte sponge is the expected value of a test.
     let expected: [u8; VECTOR_LEN] = unsafe { byte_sponge(message, DOMAIN_SEPARATOR, 68) };
-    assert_eq(sponge::<68, _, _>(message, DOMAIN_SEPARATOR), expected);
+    assert_eq(sponge::<68, DOMAIN_SEPARATOR, _, _>(message), expected);
 }
 
 #[test]
 fn domain_separators_give_different_outputs() {
     let message: [u8; 10] = counting_bytes();
-    assert(sponge::<68, _, VECTOR_LEN>(message, 0x01) != sponge::<68, _, VECTOR_LEN>(message, 0x02));
+    assert(sponge::<68, 1_u8, _, VECTOR_LEN>(message) != sponge::<68, 2_u8, _, VECTOR_LEN>(message));
 }
 
 fn assert_matches_byte_sponge<let RATE: u32, let MESSAGE_LEN: u32, let OUTPUT_LEN: u32>() {
     let message: [u8; MESSAGE_LEN] = counting_bytes();
     // Safety: the byte sponge is the expected value of a test.
     let expected: [u8; OUTPUT_LEN] = unsafe { byte_sponge(message, DOMAIN_SEPARATOR, RATE) };
-    assert_eq(sponge::<RATE, MESSAGE_LEN, OUTPUT_LEN>(message, DOMAIN_SEPARATOR), expected);
+    assert_eq(sponge::<RATE, DOMAIN_SEPARATOR, MESSAGE_LEN, OUTPUT_LEN>(message), expected);
 }

@@ -5,15 +5,14 @@ use crate::keccak::parameters::{LANE_BYTE_LEN, LANE_COUNT, STATE_BYTE_LEN};
 use crate::keccak::permutation::permute;
 use padding::pad;
 
-pub fn sponge<let RATE: u32, let MESSAGE_LEN: u32, let OUTPUT_LEN: u32>(
+pub fn sponge<let RATE: u32, let DOMAIN_SEPARATOR: u8, let MESSAGE_LEN: u32, let OUTPUT_LEN: u32>(
     message: [u8; MESSAGE_LEN],
-    domain_separator: u8,
 ) -> [u8; OUTPUT_LEN] {
     std::static_assert(RATE <= STATE_BYTE_LEN, "rate exceeds the state");
     std::static_assert(OUTPUT_LEN > 0, "output must have at least one byte");
 
     squeeze::<RATE, OUTPUT_LEN>(
-        absorb_before_last_permutation(pad::<RATE, MESSAGE_LEN>(message, domain_separator)),
+        absorb_before_last_permutation(pad::<RATE, DOMAIN_SEPARATOR, MESSAGE_LEN>(message)),
     )
 }
 
