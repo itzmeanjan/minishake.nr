@@ -103,11 +103,17 @@ The file `kats/minishake128.kat` contains the KATs for `minishake128`.
 The file `kats/minishake256.kat` contains the KATs for `minishake256`.
 Each KAT file has one entry for each message length from 0 to 136 bytes.
 
-The command `sha256sum kats/*.kat` gives these SHA-256 hashes of the KAT files:
+Compute the SHA3-256 hashes of the KAT files:
+
+```bash
+openssl dgst -sha3-256 kats/*.kat
+```
+
+The command must show these hashes:
 
 ```text
-0aefe9c41b892545004a0a44e4cd6b55bdb62fa5a3f0f53cdb3630655f86b9bc  kats/minishake128.kat
-9b9b97f5548f4d94a5a2a0cce3602b49129ab39a399dfe0cdc5e535d92424ee7  kats/minishake256.kat
+SHA3-256(kats/minishake128.kat)= ed8399225a8959fce724169e3f78f76a8b51a11d352572a7aef4e897bb1d0d7b
+SHA3-256(kats/minishake256.kat)= 801d12c7d53e80903beaba0b8eaee221f2b6271438150d5d51079c88742a9004
 ```
 
 Each entry in a KAT file has four fields:
