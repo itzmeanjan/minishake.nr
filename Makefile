@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-EXAMPLES := minishake128_64_bytes minishake128_128_bytes minishake256_64_bytes minishake256_128_bytes
+EXAMPLES := minishake128_64_bytes minishake256_128_bytes
 HINT_CHECK_DISTANCE := 100000
 NARGO_FLAGS := --deny-warnings --brillig-constraints-check-max-ancestor-distance $(HINT_CHECK_DISTANCE)
 
