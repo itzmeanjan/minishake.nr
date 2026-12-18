@@ -8,8 +8,7 @@ global LANE_BIT_LEN_LOG2: u32 = exact_log2(LANE_BIT_LEN);
 pub global ROUND_COUNT: u32 = 12;
 global SINGLE_BIT_LANE_ROUND_COUNT: u32 = 12;
 global ROUNDS_PER_LANE_LEN_DOUBLING: u32 = 2;
-global NOMINAL_ROUND_COUNT: u32 =
-    SINGLE_BIT_LANE_ROUND_COUNT + ROUNDS_PER_LANE_LEN_DOUBLING * LANE_BIT_LEN_LOG2;
+global NOMINAL_ROUND_COUNT: u32 = SINGLE_BIT_LANE_ROUND_COUNT + ROUNDS_PER_LANE_LEN_DOUBLING * LANE_BIT_LEN_LOG2;
 global FIRST_ROUND_INDEX: u32 = NOMINAL_ROUND_COUNT - ROUND_COUNT;
 
 global PI_COLUMN_COEFFICIENT: u32 = 2;
@@ -17,8 +16,7 @@ global PI_PLANE_COEFFICIENT: u32 = 3;
 
 global LFSR_BIT_LEN: u32 = 8;
 global LFSR_FEEDBACK_TAPS: [u32; 4] = [0, 4, 5, 6];
-global LFSR_INITIAL_STATE: [bool; LFSR_BIT_LEN] =
-    [true, false, false, false, false, false, false, false];
+global LFSR_INITIAL_STATE: [bool; LFSR_BIT_LEN] = [true, false, false, false, false, false, false, false];
 global LFSR_STEPS_PER_ROUND: u32 = 7;
 
 pub global ROTATION_OFFSETS: [u32; LANE_COUNT] = rotation_offsets();

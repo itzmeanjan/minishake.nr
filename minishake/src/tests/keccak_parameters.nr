@@ -2,10 +2,8 @@ use crate::keccak_parameters::{
     LANE_BIT_LEN, LANE_COUNT, PI_SOURCE_LANES, ROTATION_OFFSETS, ROUND_CONSTANTS, ROUND_COUNT,
 };
 
-global FIPS_202_ROTATION_OFFSETS: [u32; LANE_COUNT] = [
-    0, 1, 190, 28, 91, 36, 300, 6, 55, 276, 3, 10, 171, 153, 231, 105, 45, 15, 21, 136, 210, 66,
-    253, 120, 78,
-];
+global FIPS_202_ROTATION_OFFSETS: [u32; LANE_COUNT] =
+    [0, 1, 190, 28, 91, 36, 300, 6, 55, 276, 3, 10, 171, 153, 231, 105, 45, 15, 21, 136, 210, 66, 253, 120, 78];
 
 global KECCAK_F1600_PI_SOURCE_LANES: [u32; LANE_COUNT] =
     [0, 6, 12, 18, 24, 3, 9, 10, 16, 22, 1, 7, 13, 19, 20, 4, 5, 11, 17, 23, 2, 8, 14, 15, 21];
@@ -42,8 +40,5 @@ fn pi_source_lanes_match_keccak_f1600() {
 
 #[test]
 fn round_constants_are_truncated_keccak_f1600_constants_of_the_last_12_of_22_rounds() {
-    assert_eq(
-        ROUND_CONSTANTS,
-        KECCAK_F1600_ROUND_CONSTANTS_FROM_ROUND_10_TO_21.map(|constant| constant as u32),
-    );
+    assert_eq(ROUND_CONSTANTS, KECCAK_F1600_ROUND_CONSTANTS_FROM_ROUND_10_TO_21.map(|constant| constant as u32));
 }
