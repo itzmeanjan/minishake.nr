@@ -95,7 +95,6 @@ make test-kats
 ### Reference implementation
 
 The file `reference/minishake.py` is a reference implementation of MiniSHAKE in Python.
-The reference implementation uses only the Python standard library.
 The reference implementation accepts each capacity that is a multiple of 8 bits, up to 512 bits.
 
 ### Known answer tests
@@ -103,6 +102,13 @@ The reference implementation accepts each capacity that is a multiple of 8 bits,
 The file `kats/minishake128.kat` contains the KATs for `minishake128`.
 The file `kats/minishake256.kat` contains the KATs for `minishake256`.
 Each KAT file has one entry for each message length from 0 to 136 bytes.
+
+The command `sha256sum kats/*.kat` gives these SHA-256 hashes of the KAT files:
+
+```text
+0aefe9c41b892545004a0a44e4cd6b55bdb62fa5a3f0f53cdb3630655f86b9bc  kats/minishake128.kat
+9b9b97f5548f4d94a5a2a0cce3602b49129ab39a399dfe0cdc5e535d92424ee7  kats/minishake256.kat
+```
 
 Each entry in a KAT file has four fields:
 
