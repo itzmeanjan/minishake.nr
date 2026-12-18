@@ -22,8 +22,9 @@ With the recommended minimum output size, the claimed collision resistance is eq
 
 The tables compare the cost of one 2-to-1 hash with MiniSHAKE, SHAKE ([FIPS 202]) and [TurboSHAKE].
 A lower number of constraints is better.
+The R1CS constraint and witness counts are specific to [ProveKit].
 
-This table shows the cost to hash two 32-byte digests into one 32-byte digest:
+This table shows the cost to hash the concatenation of two 32-byte digests into one 32-byte digest:
 
 | Function | R1CS constraints | Witnesses | Constraints, relative to SHAKE128 |
 | --- | ---: | ---: | ---: |
@@ -31,7 +32,11 @@ This table shows the cost to hash two 32-byte digests into one 32-byte digest:
 | TurboSHAKE128 | 28,506 | 53,467 | 53% |
 | **MiniSHAKE128** | **17,107** | **31,332** | **32%** |
 
-This table shows the cost to hash two 64-byte digests into one 64-byte digest:
+> [!TIP]
+> MiniSHAKE128 has the lowest cost in the first table, because MiniSHAKE128 uses the smallest permutation.
+> SHAKE128, TurboSHAKE128 and MiniSHAKE128 each need only one permutation call.
+
+This table shows the cost to hash the concatenation of two 64-byte digests into one 64-byte digest:
 
 | Function | R1CS constraints | Witnesses | Constraints, relative to SHAKE256 |
 | --- | ---: | ---: | ---: |
@@ -39,11 +44,13 @@ This table shows the cost to hash two 64-byte digests into one 64-byte digest:
 | **TurboSHAKE256** | **29,184** | **54,650** | **54%** |
 | MiniSHAKE256 | 73,893 | 134,231 | 137% |
 
-MiniSHAKE256 has the highest cost in the second table, because MiniSHAKE256 needs five permutation calls.
-SHAKE256 and TurboSHAKE256 need only one permutation call.
+> [!IMPORTANT]
+> MiniSHAKE256 has the highest cost in the second table, because MiniSHAKE256 needs five permutation calls.
+> SHAKE256 and TurboSHAKE256 each need only one permutation call.
 
-The SHAKE and TurboSHAKE circuits use the same lookup method as this library.
-This repository does not contain the SHAKE and TurboSHAKE circuits.
+> [!NOTE]
+> The SHAKE and TurboSHAKE circuits use the same lookup method as this library.
+> This repository does not contain the SHAKE and TurboSHAKE circuits.
 
 ## Usage
 
