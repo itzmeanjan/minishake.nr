@@ -1,11 +1,16 @@
 # minishake.nr
 
-This repository contains MiniSHAKE for [Noir](https://noir-lang.org), with few R1CS constraints in [ProveKit](https://github.com/worldfnd/provekit).
+This repository contains a [Noir](https://noir-lang.org) library for the MiniSHAKE hash functions.
+The library is optimized for a low number of R1CS constraints in [ProveKit](https://github.com/worldfnd/provekit).
 
-MiniSHAKE is a family of extendable output functions (XOFs) from the Keccak team.
-It uses the Keccak-p[800, 12] permutation, which has half the width of the SHAKE permutation.
-Thus, a hash of a short message needs fewer constraints.
-The specification is in [this paper](https://eprint.iacr.org/2026/2363).
+MiniSHAKE is a family of extendable output functions (XOFs).
+The Keccak team specifies MiniSHAKE in [the MiniSHAKE paper](https://eprint.iacr.org/2026/2363).
+MiniSHAKE uses the Keccak-p[800] permutation with 12 rounds.
+The Keccak-p[800] permutation has a state of 800 bits.
+SHAKE uses a permutation with a state of 1600 bits.
+For a short message, MiniSHAKE needs fewer Boolean operations than SHAKE.
+
+The library has two functions:
 
 | Function | Capacity | Claimed security | Block size |
 | --- | ---: | ---: | ---: |
@@ -14,14 +19,14 @@ The specification is in [this paper](https://eprint.iacr.org/2026/2363).
 
 ## Usage
 
-Add the library to your `Nargo.toml`:
+Add the library to the `Nargo.toml` file of your package:
 
 ```toml
 [dependencies]
 minishake = { git = "https://github.com/itzmeanjan/minishake.nr", tag = "main", directory = "minishake" }
 ```
 
-Call the function with a byte array:
+The example circuit below checks that `digest` is the MiniSHAKE128 output for `message`:
 
 ```rust
 use minishake::{DEFAULT_DOMAIN_SEPARATOR, minishake128};
@@ -31,44 +36,66 @@ fn main(message: [u8; 64], digest: pub [u8; 32]) {
 }
 ```
 
-The generic parameters are the domain separator, the message length and the output length.
-The compiler finds the two lengths from the types.
+`minishake128` and `minishake256` have the same three generic parameters, in this order:
+
+1. The domain separator.
+2. The message length in bytes.
+3. The output length in bytes.
+
+In the example circuit, `_` tells the compiler to get a length from an array type.
 
 ### Domain separator
 
-The domain separator is a `u8` in the range `0x01` to `0x7f`.
-The compiler rejects all other values.
-Different domain separators give unrelated outputs for the same message.
-If you need only one function, use `DEFAULT_DOMAIN_SEPARATOR`, which is `0x01`.
-Write other values with their type, for example `0x0b_u8`.
+The domain separator is a `u8` value from `0x01` to `0x7f`.
+A domain separator out of the range `0x01` to `0x7f` causes a compile error.
+For the same message, two different domain separators give two unrelated outputs.
 
-### Compiler reports
+If your application uses MiniSHAKE for only one purpose, use `DEFAULT_DOMAIN_SEPARATOR`.
+If your application uses MiniSHAKE for many purposes, use a different domain separator for each purpose.
+The value of `DEFAULT_DOMAIN_SEPARATOR` is `0x01`.
 
-`nargo` can report that a Brillig call "isn't properly covered by a manual constraint".
-The library constrains each hint, but `nargo` looks back only 10 operations by default.
-Increase this distance to remove the reports:
+Write a literal domain separator with the `u8` type, for example `0x0b_u8`.
+A literal domain separator without a type causes a compile error.
+
+### Incorrect compiler reports
+
+`nargo` shows this incorrect report when you compile a circuit that uses the library:
+
+```text
+bug: Brillig function call isn't properly covered by a manual constraint
+```
+
+The report says that the circuit does not constrain the result of an unconstrained function.
+The library constrains the result of each unconstrained function that it calls.
+The report occurs because the default search distance of `nargo` is too short to find the constraints.
+
+Without the `--deny-warnings` option, the report does not stop the compilation.
+With the `--deny-warnings` option, the report stops the compilation.
+To remove the report, compile with a longer search distance:
 
 ```bash
-nargo compile --deny-warnings --brillig-constraints-check-max-ancestor-distance 100000
+nargo compile --brillig-constraints-check-max-ancestor-distance 100000
 ```
 
 ## Cost
 
-Each example proves the knowledge of a message that has a public 32-byte digest.
+The directory `examples/` contains four example circuits.
+Each example circuit checks that a public 32-byte digest is the MiniSHAKE output for a private message.
+The table shows the cost of each example circuit:
 
-| Example | Permutations | R1CS constraints | Witnesses |
-| --- | ---: | ---: | ---: |
-| `minishake128`, 64 bytes | 1 | 17,108 | 31,333 |
-| `minishake128`, 128 bytes | 2 | 31,531 | 57,520 |
-| `minishake256`, 64 bytes | 2 | 31,273 | 57,014 |
-| `minishake256`, 128 bytes | 4 | 59,721 | 108,622 |
+| Function | Message length | Permutation calls | R1CS constraints | Witnesses |
+| --- | ---: | ---: | ---: | ---: |
+| `minishake128` | 64 bytes | 1 | 17,108 | 31,333 |
+| `minishake128` | 128 bytes | 2 | 31,531 | 57,520 |
+| `minishake256` | 64 bytes | 2 | 31,273 | 57,014 |
+| `minishake256` | 128 bytes | 4 | 59,721 | 108,622 |
 
-The tools were `nargo` 1.0.0-beta.26 and `provekit-cli` 1.0.3.
-Run `make bench` to measure the counts again.
+The constraint and witness counts are from `nargo` 1.0.0-beta.26 and `provekit-cli` 1.0.3.
+To get the constraint and witness counts for your tool versions, run `make bench`.
 
 ## Development
 
-| Command | Function |
+| Command | Action |
 | --- | --- |
 | `make test` | Runs library tests |
 | `make test-kats` | Runs known answer tests (KATs) |
@@ -76,32 +103,46 @@ Run `make bench` to measure the counts again.
 | `make bench` | Shows constraint and witness counts |
 | `make lint` | Lints code |
 | `make format` | Formats code |
+| `make check-format` | Checks format |
 | `make generate-kats` | Generates KATs |
 | `make generate-example-inputs` | Generates example inputs |
+| `make clean` | Removes build artifacts |
 
 ### Reference implementation
 
-`reference/minishake.py` is a reference implementation in Python.
-It uses only the standard library, and it supports each capacity that the paper permits.
+The file `reference/minishake.py` is a reference implementation of MiniSHAKE in Python.
+The reference implementation uses only the Python standard library.
+The reference implementation accepts each capacity that is a multiple of 8 bits, up to 512 bits.
 
 ### Known answer tests
 
-The directory `kats/` contains one file for each function.
-The files have the format of the NIST lightweight cryptography competition, with one more field for the domain separator `D`.
-Each file has 137 entries, for messages of 0 to 136 bytes.
+The file `kats/minishake128.kat` contains the KATs for `minishake128`.
+The file `kats/minishake256.kat` contains the KATs for `minishake256`.
+Each KAT file has one entry for each message length from 0 to 136 bytes.
 
-The scripts in `reference/` write these files and the Noir tests in `known_answer_tests/`.
-Do not edit the generated files, because `make generate-kats` overwrites them.
-After you change a script in `reference/`, run `make generate-kats` and commit the result.
-The CI workflow runs the KATs, but it does not generate them again.
+Each entry in a KAT file has four fields:
+
+- `Count` is the number of the entry.
+- `D` is the domain separator.
+- `Msg` is the message.
+- `MD` is the MiniSHAKE output.
+
+The package `known_answer_tests/` contains one Noir test for each entry in the KAT files.
+
+`make generate-kats` writes the KAT files and the Noir tests for the KATs.
+Do not edit the KAT files, because `make generate-kats` overwrites them.
+Do not edit the Noir tests for the KATs, because `make generate-kats` overwrites them.
+After you change the reference implementation, run `make generate-kats`.
 
 ## Limits
 
-- Nobody has audited this library.
-- The KATs come from the reference implementation in this repository, because the paper contains no test vectors.
-- The message length and the output length are fixed at compile time.
-- The output must have at least one byte.
+- The library has no security audit.
+- The MiniSHAKE paper contains no test vectors.
+- The reference implementation in this repository generates the KATs.
+- The message length is fixed at compile time.
+- The output length is fixed at compile time.
+- The minimum output length is 1 byte.
 
 ## License
 
-The license is MIT.
+The library has the MIT license.
