@@ -5,7 +5,7 @@ The library is optimized for having a low number of R1CS constraints in [ProveKi
 
 MiniSHAKE is a family of extendable output functions (XOFs), specified in the [MiniSHAKE paper].
 MiniSHAKE uses the Keccak-p[800] permutation with 12 rounds.
-For a short message, MiniSHAKE needs fewer Boolean operations than SHAKE, standardized as part of the [FIPS 202].
+For a short message, MiniSHAKE needs fewer Boolean operations than [SHAKE][FIPS 202].
 
 The library exposes two functions:
 
