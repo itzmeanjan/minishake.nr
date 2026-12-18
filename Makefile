@@ -9,16 +9,22 @@ help: ## Shows the help menu
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: test
-test: ## Runs the tests
-	nargo test --workspace
+test: ## Runs the library tests
+	nargo test --package minishake
+
+.PHONY: test-kats
+test-kats: ## Runs the known answer tests
+	nargo test --package known_answer_tests
 
 .PHONY: example-inputs
 example-inputs: ## Generates the example inputs with the reference implementation
 	python3 reference/generate_example_inputs.py
 
 .PHONY: kats
-kats: ## Generates the known answer test files with the reference implementation
+kats: ## Generates the known answer test files and their Noir tests with the reference implementation
 	python3 reference/generate_kats.py
+	python3 reference/generate_noir_kat_tests.py
+	nargo fmt --package known_answer_tests
 
 .PHONY: examples
 examples: ## Runs each example with its known answer
