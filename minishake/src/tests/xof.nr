@@ -1,6 +1,8 @@
 use crate::tests::support::byte_sponge::{byte_sponge, counting_bytes};
 use crate::tests::support::hex::decode_hex;
-use crate::xof::{DEFAULT_DOMAIN_SEPARATOR, minishake, minishake128, minishake256};
+use crate::xof::{minishake, minishake128, minishake256};
+
+global DEFAULT_DOMAIN_SEPARATOR: u8 = 0x01;
 
 #[test]
 fn minishake128_matches_the_python_model() {
