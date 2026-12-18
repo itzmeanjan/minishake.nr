@@ -1,6 +1,6 @@
 use crate::keccak_parameters::LANE_BIT_LEN;
 
-global MAX_PARITY_ADDEND_COUNT: u32 = 3;
+pub global MAX_PARITY_ADDEND_COUNT: u32 = 3;
 pub global PARITY_DIGIT_BASE: u32 = MAX_PARITY_ADDEND_COUNT + 1;
 
 pub global CHI_LANE_WEIGHT: u32 = 2;
@@ -17,6 +17,15 @@ pub fn chi_digit(bit: bool, next_bit: bool, second_next_bit: bool) -> u32 {
 
 pub fn chi_bit(bit: bool, next_bit: bool, second_next_bit: bool) -> bool {
     bit ^ (!next_bit & second_next_bit)
+}
+
+pub fn power(base: u32, exponent: u32) -> u32 {
+    let mut power = 1;
+    for _ in 0..exponent {
+        power *= base;
+    }
+
+    power
 }
 
 fn powers<let POWER_COUNT: u32>(base: u32) -> [Field; POWER_COUNT] {

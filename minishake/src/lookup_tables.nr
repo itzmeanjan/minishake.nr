@@ -1,5 +1,5 @@
 use crate::chunk_layout::CHI_CHUNK_LEN;
-use crate::digit_base::{chi_bit, chi_digit, CHI_DIGIT_BASE, PARITY_DIGIT_BASE};
+use crate::digit_base::{chi_bit, chi_digit, CHI_DIGIT_BASE, PARITY_DIGIT_BASE, power};
 use crate::keccak_parameters::{BITS_PER_BYTE, LANE_BIT_LEN};
 
 global BOOLEANS: [bool; 2] = [false, true];
@@ -73,15 +73,6 @@ pub fn chi_in_parity_base(chunk: u32) -> Field {
 
 pub fn byte_in_parity_base(byte: u8) -> Field {
     BYTE_IN_PARITY_BASE[byte as u32]
-}
-
-fn power(base: u32, exponent: u32) -> u32 {
-    let mut power = 1;
-    for _ in 0..exponent {
-        power *= base;
-    }
-
-    power
 }
 
 fn parity_digit_bits() -> [bool; PARITY_DIGIT_BASE] {
