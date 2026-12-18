@@ -1,8 +1,7 @@
 .DEFAULT_GOAL := help
 
 EXAMPLES := minishake128_64_bytes minishake256_128_bytes
-HINT_CHECK_DISTANCE := 100000
-NARGO_FLAGS := --deny-warnings --brillig-constraints-check-max-ancestor-distance $(HINT_CHECK_DISTANCE)
+NARGO_FLAGS := --deny-warnings
 
 .PHONY: help
 help: ## Shows the help menu
