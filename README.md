@@ -43,7 +43,7 @@ fn main(message: [u8; 64], digest: pub [u8; 32]) {
 2. The message length in bytes.
 3. The output length in bytes.
 
-In the example circuit, `_` tells the compiler to get a length from an array type.
+In the example circuit, `_` instructs the compiler to infer the length from the array type.
 
 ### Domain separator
 
@@ -54,9 +54,6 @@ For the same message, two different domain separators give two unrelated outputs
 If your application uses MiniSHAKE for only one purpose, use `DEFAULT_DOMAIN_SEPARATOR`.
 If your application uses MiniSHAKE for many purposes, use a different domain separator for each purpose.
 The value of `DEFAULT_DOMAIN_SEPARATOR` is `0x01`.
-
-Write a literal domain separator with the `u8` type, for example `0x0b_u8`.
-A literal domain separator without a type causes a compile error.
 
 ### Incorrect compiler reports
 
@@ -80,16 +77,15 @@ nargo compile --brillig-constraints-check-max-ancestor-distance 100000
 
 ## Cost
 
-The directory `examples/` contains four example circuits.
+The directory `examples/` contains one example circuit for each function.
 Each example circuit checks that a public digest is the MiniSHAKE output for a private message.
 The digest length in each example circuit is the recommended minimum output size.
+The message in each example circuit has the length of two digests, as in 2-to-1 hashing.
 The table shows the cost of each example circuit:
 
 | Function | Message length | Digest length | Permutation calls | R1CS constraints | Witnesses |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `minishake128` | 64 bytes | 32 bytes | 1 | 17,108 | 31,333 |
-| `minishake128` | 128 bytes | 32 bytes | 2 | 31,531 | 57,520 |
-| `minishake256` | 64 bytes | 64 bytes | 3 | 45,461 | 82,639 |
 | `minishake256` | 128 bytes | 64 bytes | 5 | 73,909 | 134,247 |
 
 The constraint and witness counts are from `nargo` 1.0.0-beta.26 and `provekit-cli` 1.0.3.
