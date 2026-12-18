@@ -14,7 +14,7 @@ test: ## Runs the tests
 
 .PHONY: example-inputs
 example-inputs: ## Generates the example inputs with the reference implementation
-	python3 reference/minishake.py
+	python3 reference/generate_example_inputs.py
 
 .PHONY: examples
 examples: ## Runs each example with its known answer

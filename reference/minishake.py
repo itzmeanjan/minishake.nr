@@ -1,7 +1,4 @@
-from pathlib import Path
-
 BITS_PER_BYTE = 8
-BYTE_VALUE_COUNT = 1 << BITS_PER_BYTE
 
 PLANE_COUNT = 5
 LANES_PER_PLANE = 5
@@ -19,54 +16,40 @@ ROUND_CONSTANTS = (
     0x00008002, 0x00000080, 0x0000800A, 0x8000000A, 0x80008081, 0x00008080,
 )
 
+MAX_CAPACITY = 512
 MINISHAKE128_CAPACITY = 256
 MINISHAKE256_CAPACITY = 512
 FINAL_PADDING_BIT = 0x80
 DEFAULT_DOMAIN_SEPARATOR = 0x01
 DOMAIN_SEPARATORS = range(0x01, FINAL_PADDING_BIT)
 
-EXAMPLES_DIRECTORY = Path(__file__).resolve().parent.parent / "examples"
-EXAMPLE_MESSAGE_LENS = (64, 128)
-EXAMPLE_DIGEST_LEN = 32
-
-
-def write_example_inputs() -> None:
-    for function in (minishake128, minishake256):
-        for message_len in EXAMPLE_MESSAGE_LENS:
-            message = bytes(position % BYTE_VALUE_COUNT for position in range(message_len))
-            digest = function(message, EXAMPLE_DIGEST_LEN)
-            example_directory = EXAMPLES_DIRECTORY / f"{function.__name__}_{message_len}_bytes"
-            (example_directory / "Prover.toml").write_text(f"message = {list(message)}\ndigest = {list(digest)}\n")
-            print(f"{function.__name__} {message_len} {digest.hex()}")
-
 
 def minishake128(message: bytes, output_len: int, domain_separator: int = DEFAULT_DOMAIN_SEPARATOR) -> bytes:
-    return minishake(message, domain_separator, MINISHAKE128_CAPACITY, output_len)
+    return minishake(message, output_len, MINISHAKE128_CAPACITY, domain_separator)
 
 
 def minishake256(message: bytes, output_len: int, domain_separator: int = DEFAULT_DOMAIN_SEPARATOR) -> bytes:
-    return minishake(message, domain_separator, MINISHAKE256_CAPACITY, output_len)
+    return minishake(message, output_len, MINISHAKE256_CAPACITY, domain_separator)
 
 
-def minishake(message: bytes, domain_separator: int, capacity: int, output_len: int) -> bytes:
+def minishake(message: bytes, output_len: int, capacity: int, domain_separator: int = DEFAULT_DOMAIN_SEPARATOR) -> bytes:
+    if capacity not in range(0, MAX_CAPACITY + 1, BITS_PER_BYTE):
+        raise ValueError("capacity must be a multiple of 8 bits and must not exceed 512 bits")
     if domain_separator not in DOMAIN_SEPARATORS:
         raise ValueError("domain separator must be in the range 0x01 to 0x7f")
 
     rate = STATE_BYTE_LEN - capacity // BITS_PER_BYTE
-    rate_word_count = rate // LANE_BYTE_LEN
-    message_words = words_from_bytes(pad(message, domain_separator, rate))
-
+    padded = pad(message, domain_separator, rate)
     state = [0] * LANE_COUNT
-    for block_start in range(0, len(message_words), rate_word_count):
-        for position in range(rate_word_count):
-            state[position] ^= message_words[block_start + position]
-        state = permute(state)
+    for block_start in range(0, len(padded), rate):
+        block = padded[block_start : block_start + rate].ljust(STATE_BYTE_LEN, b"\x00")
+        state = permute([word ^ block_word for word, block_word in zip(state, words_from_bytes(block))])
 
-    output_words = state[:rate_word_count]
-    while len(output_words) * LANE_BYTE_LEN < output_len:
+    output = bytes_from_words(state)[:rate]
+    while len(output) < output_len:
         state = permute(state)
-        output_words += state[:rate_word_count]
-    return bytes_from_words(output_words)[:output_len]
+        output += bytes_from_words(state)[:rate]
+    return output[:output_len]
 
 
 def permute(state: list[int]) -> list[int]:
@@ -120,7 +103,3 @@ def words_from_bytes(data: bytes) -> list[int]:
 
 def bytes_from_words(words: list[int]) -> bytes:
     return b"".join(word.to_bytes(LANE_BYTE_LEN, "little") for word in words)
-
-
-if __name__ == "__main__":
-    write_example_inputs()
