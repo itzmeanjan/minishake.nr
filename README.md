@@ -20,7 +20,7 @@ With the recommended minimum output size, the claimed collision resistance is eq
 
 ## Comparison
 
-The tables compare the cost of one 2-to-1 hash with MiniSHAKE, SHAKE and [TurboSHAKE].
+The tables compare the cost of one 2-to-1 hash with MiniSHAKE, SHAKE ([FIPS 202]) and [TurboSHAKE].
 A lower number of constraints is better.
 
 This table shows the cost to hash two 32-byte digests into one 32-byte digest:
