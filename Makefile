@@ -9,29 +9,29 @@ help: ## Shows the help menu
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: test
-test: ## Runs the library tests
+test: ## Runs library tests
 	nargo test --package minishake
 
 .PHONY: test-kats
-test-kats: ## Runs the known answer tests
+test-kats: ## Runs KATs
 	nargo test --package known_answer_tests
 
 .PHONY: example-inputs
-example-inputs: ## Generates the example inputs with the reference implementation
+example-inputs: ## Generates example inputs
 	python3 reference/generate_example_inputs.py
 
 .PHONY: kats
-kats: ## Generates the known answer test files and their Noir tests with the reference implementation
+kats: ## Generates KATs
 	python3 reference/generate_kats.py
 	python3 reference/generate_noir_kat_tests.py
 	nargo fmt --package known_answer_tests
 
 .PHONY: examples
-examples: ## Runs each example with its known answer
+examples: ## Runs examples
 	@for example in $(EXAMPLES); do nargo execute $(NARGO_FLAGS) --package $$example || exit 1; done
 
 .PHONY: bench
-bench: ## Shows the R1CS constraints and witnesses of each example
+bench: ## Shows constraint and witness counts
 	@printf '%-24s %12s %12s\n' example constraints witnesses
 	@for example in $(EXAMPLES); do \
 		log=$$(nargo compile $(NARGO_FLAGS) --package $$example 2>&1) || { echo "$$log"; exit 1; }; \
@@ -42,17 +42,17 @@ bench: ## Shows the R1CS constraints and witnesses of each example
 	done
 
 .PHONY: lint
-lint: ## Lints the source code
+lint: ## Lints code
 	nargo check --workspace --deny-warnings
 
 .PHONY: format
-format: ## Formats the source code
+format: ## Formats code
 	nargo fmt --workspace
 
 .PHONY: format-check
-format-check: ## Checks the source format
+format-check: ## Checks format
 	nargo fmt --check --workspace
 
 .PHONY: clean
-clean: ## Removes the build artifacts
+clean: ## Removes build artifacts
 	rm -rf target
