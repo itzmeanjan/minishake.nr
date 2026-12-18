@@ -18,6 +18,34 @@ The claimed security is the maximum security strength against all attacks.
 For an output of `n` bits, the collision resistance is at most `n/2` bits.
 With the recommended minimum output size, the claimed collision resistance is equal to the claimed security.
 
+## Comparison
+
+The tables compare the cost of one 2-to-1 hash with MiniSHAKE, SHAKE and [TurboSHAKE].
+A lower number of constraints is better.
+
+This table shows the cost to hash two 32-byte digests into one 32-byte digest:
+
+| Function | R1CS constraints | Witnesses | Constraints, relative to SHAKE128 |
+| --- | ---: | ---: | ---: |
+| SHAKE128 | 53,406 | 100,310 | 100% |
+| TurboSHAKE128 | 28,506 | 53,467 | 53% |
+| **MiniSHAKE128** | **17,107** | **31,332** | **32%** |
+
+This table shows the cost to hash two 64-byte digests into one 64-byte digest:
+
+| Function | R1CS constraints | Witnesses | Constraints, relative to SHAKE256 |
+| --- | ---: | ---: | ---: |
+| SHAKE256 | 54,028 | 101,407 | 100% |
+| **TurboSHAKE256** | **29,184** | **54,650** | **54%** |
+| MiniSHAKE256 | 73,893 | 134,231 | 137% |
+
+MiniSHAKE256 has the highest cost in the second table, because MiniSHAKE256 needs five permutation calls.
+SHAKE256 and TurboSHAKE256 need only one permutation call.
+
+> [!NOTE]
+> The SHAKE and TurboSHAKE circuits use the same lookup method as this library.
+> This repository does not contain the SHAKE and TurboSHAKE circuits.
+
 ## Usage
 
 Add the library to the `Nargo.toml` file of your package:
@@ -155,8 +183,10 @@ make generate-kats
 - [MiniSHAKE paper]
 - [Noir]
 - [ProveKit]
+- [TurboSHAKE]
 
 [FIPS 202]: https://doi.org/10.6028/NIST.FIPS.202
 [MiniSHAKE paper]: https://eprint.iacr.org/2026/2363
 [Noir]: https://noir-lang.org
 [ProveKit]: https://github.com/worldfnd/provekit
+[TurboSHAKE]: https://www.rfc-editor.org/rfc/rfc9861.html
