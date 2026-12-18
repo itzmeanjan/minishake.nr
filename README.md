@@ -42,9 +42,8 @@ This table shows the cost to hash two 64-byte digests into one 64-byte digest:
 MiniSHAKE256 has the highest cost in the second table, because MiniSHAKE256 needs five permutation calls.
 SHAKE256 and TurboSHAKE256 need only one permutation call.
 
-> [!NOTE]
-> The SHAKE and TurboSHAKE circuits use the same lookup method as this library.
-> This repository does not contain the SHAKE and TurboSHAKE circuits.
+The SHAKE and TurboSHAKE circuits use the same lookup method as this library.
+This repository does not contain the SHAKE and TurboSHAKE circuits.
 
 ## Usage
 
