@@ -71,20 +71,11 @@ The table shows the cost of each example circuit:
 The constraint and witness counts are from `nargo` 1.0.0-beta.26 and `provekit-cli` 1.0.3.
 To get the constraint and witness counts for your tool versions, run `make bench`.
 
-## Development
+## Testing
 
-| Command | Action |
-| --- | --- |
-| `make test` | Runs library tests |
-| `make test-kats` | Runs known answer tests (KATs) |
-| `make run-examples` | Runs examples |
-| `make bench` | Shows constraint and witness counts |
-| `make lint` | Lints code |
-| `make format` | Formats code |
-| `make check-format` | Checks format |
-| `make generate-kats` | Generates KATs |
-| `make generate-example-inputs` | Generates example inputs |
-| `make clean` | Removes build artifacts |
+To run the library tests, run `make test`.
+To run the known answer tests (KATs), run `make test-kats`.
+To see all `make` commands, run `make help`.
 
 ### Reference implementation
 
