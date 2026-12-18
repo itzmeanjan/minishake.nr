@@ -1,10 +1,10 @@
 # minishake.nr
 
-This repository contains a [Noir](https://noir-lang.org) library for the MiniSHAKE hash functions.
-The library is optimized for a low number of R1CS constraints in [ProveKit](https://github.com/worldfnd/provekit).
+This repository contains a [Noir] library for the MiniSHAKE family of extendable output functions.
+The library is optimized for having a low number of R1CS constraints in [ProveKit] proving backend.
 
 MiniSHAKE is a family of extendable output functions (XOFs).
-The Keccak team specifies MiniSHAKE in [the MiniSHAKE paper](https://eprint.iacr.org/2026/2363).
+The Keccak team specifies MiniSHAKE in the [MiniSHAKE paper].
 MiniSHAKE uses the Keccak-p[800] permutation with 12 rounds.
 The Keccak-p[800] permutation has a state of 800 bits.
 SHAKE uses a permutation with a state of 1600 bits.
@@ -146,3 +146,13 @@ After you change the reference implementation, run `make generate-kats`.
 ## License
 
 The library has the MIT license.
+
+## References
+
+- [MiniSHAKE paper]
+- [Noir]
+- [ProveKit]
+
+[MiniSHAKE paper]: https://eprint.iacr.org/2026/2363
+[Noir]: https://noir-lang.org
+[ProveKit]: https://github.com/worldfnd/provekit
