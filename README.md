@@ -5,7 +5,7 @@ The library is optimized for having a low number of R1CS constraints in [ProveKi
 
 MiniSHAKE is a family of extendable output functions (XOFs), specified in the [MiniSHAKE paper].
 MiniSHAKE uses the Keccak-p[800] permutation with 12 rounds.
-For a short message, MiniSHAKE needs fewer Boolean operations than SHAKE, standardized as part of [FIPS 202].
+For a short message, MiniSHAKE needs fewer Boolean operations than SHAKE, standardized as part of the [FIPS 202].
 
 The library exposes two functions:
 
@@ -13,6 +13,10 @@ The library exposes two functions:
 | --- | ---: | ---: | ---: |
 | `minishake128` | 256 bits | 128 bits | 68 bytes |
 | `minishake256` | 512 bits | 256 bits | 36 bytes |
+
+The claimed security is the maximum security strength against all attacks.
+For an output of `n` bits, the collision resistance is at most `n/2` bits.
+For 256 bits of collision resistance, use `minishake256` with an output of at least 64 bytes.
 
 ## Usage
 
