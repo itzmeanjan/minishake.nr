@@ -6,7 +6,7 @@ NARGO_FLAGS := --deny-warnings --brillig-constraints-check-max-ancestor-distance
 
 .PHONY: help
 help: ## Shows the help menu
-	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-26s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: test
 test: ## Runs library tests
@@ -16,18 +16,18 @@ test: ## Runs library tests
 test-kats: ## Runs KATs
 	nargo test --package known_answer_tests
 
-.PHONY: example-inputs
-example-inputs: ## Generates example inputs
+.PHONY: generate-example-inputs
+generate-example-inputs: ## Generates example inputs
 	python3 reference/generate_example_inputs.py
 
-.PHONY: kats
-kats: ## Generates KATs
+.PHONY: generate-kats
+generate-kats: ## Generates KATs
 	python3 reference/generate_kats.py
 	python3 reference/generate_noir_kat_tests.py
 	nargo fmt --package known_answer_tests
 
-.PHONY: examples
-examples: ## Runs examples
+.PHONY: run-examples
+run-examples: ## Runs examples
 	@for example in $(EXAMPLES); do nargo execute $(NARGO_FLAGS) --package $$example || exit 1; done
 
 .PHONY: bench
@@ -49,8 +49,8 @@ lint: ## Lints code
 format: ## Formats code
 	nargo fmt --workspace
 
-.PHONY: format-check
-format-check: ## Checks format
+.PHONY: check-format
+check-format: ## Checks format
 	nargo fmt --check --workspace
 
 .PHONY: clean

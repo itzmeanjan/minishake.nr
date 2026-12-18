@@ -28,7 +28,7 @@ jobs:
       - uses: noir-lang/noirup@v0.1.5
         with:
           toolchain: ${{ env.NARGO_VERSION }}
-      - run: make format-check
+      - run: make check-format
       - run: make lint
 
   test:
@@ -52,4 +52,4 @@ jobs:
       - uses: noir-lang/noirup@v0.1.5
         with:
           toolchain: ${{ env.NARGO_VERSION }}
-      - run: make examples
+      - run: make run-examples
