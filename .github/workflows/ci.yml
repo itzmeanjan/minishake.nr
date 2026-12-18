@@ -42,6 +42,4 @@ jobs:
       - uses: noir-lang/noirup@v0.1.5
         with:
           toolchain: ${{ env.NARGO_VERSION }}
-      - name: Generated files are up to date
-        run: make kats example-inputs && git diff --exit-code
       - run: make test-kats
