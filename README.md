@@ -55,7 +55,22 @@ If your application uses MiniSHAKE for only one purpose, use `DEFAULT_DOMAIN_SEP
 If your application uses MiniSHAKE for many purposes, use a different domain separator for each purpose.
 The value of `DEFAULT_DOMAIN_SEPARATOR` is `0x01`.
 
-## Cost
+## Prerequisites
+
+To use the library in your package, you need only `nargo`.
+To run the `make` commands in this repository, you need more software:
+
+| Software | Tested version | Purpose |
+| --- | --- | --- |
+| `nargo`, from [Noir] | 1.0.0-beta.26 | Compiles and tests the Noir code |
+| `provekit-cli`, from [ProveKit] | 1.0.3 | Counts the constraints and witnesses for `make bench` |
+| Python | 3.14.8 | Runs the reference implementation and the generator scripts |
+| GNU Make | 4.4.1 | Runs the `make` commands |
+| OpenSSL | 4.0.3 | Computes the SHA3-256 hashes of the KAT files |
+
+The Python scripts use only the Python standard library.
+
+## Benchmarks
 
 The directory `examples/` contains one example circuit for each function.
 Each example circuit proves the knowledge of a secret preimage, the `message`, for a public MiniSHAKE digest.
@@ -75,7 +90,7 @@ Get the constraint and witness counts for your tool versions:
 make bench
 ```
 
-## Testing
+## Tests
 
 Run the library tests:
 
@@ -99,19 +114,12 @@ The reference implementation accepts each capacity that is a multiple of 8 bits,
 
 ### Known answer tests
 
-The file `kats/minishake128.kat` contains the KATs for `minishake128`.
-The file `kats/minishake256.kat` contains the KATs for `minishake256`.
-Each KAT file has one entry for each message length from 0 to 136 bytes.
-
+The files `kats/minishake128.kat` and `kats/minishake256.kat` contains the KATs for MiniSHAKE128 and MiniSHAKE256, respectively.
 Compute the SHA3-256 hashes of the KAT files:
 
 ```bash
-openssl dgst -sha3-256 kats/*.kat
-```
+$ openssl dgst -sha3-256 kats/*.kat
 
-The command must show these hashes:
-
-```text
 SHA3-256(kats/minishake128.kat)= ed8399225a8959fce724169e3f78f76a8b51a11d352572a7aef4e897bb1d0d7b
 SHA3-256(kats/minishake256.kat)= 801d12c7d53e80903beaba0b8eaee221f2b6271438150d5d51079c88742a9004
 ```
