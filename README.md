@@ -7,7 +7,7 @@ MiniSHAKE is a family of extendable output functions (XOFs), specified in the [M
 MiniSHAKE uses the Keccak-p[800] permutation with 12 rounds.
 For a short message, MiniSHAKE needs fewer Boolean operations than SHAKE, standardized as part of [FIPS 202].
 
-The library has two functions:
+The library exposes two functions:
 
 | Function | Capacity | Claimed security | Block size |
 | --- | ---: | ---: | ---: |
@@ -151,7 +151,7 @@ The library has the MIT license.
 - [Noir]
 - [ProveKit]
 
-[FIPS 202]: https://csrc.nist.gov/pubs/fips/202/final
+[FIPS 202]: https://doi.org/10.6028/NIST.FIPS.202
 [MiniSHAKE paper]: https://eprint.iacr.org/2026/2363
 [Noir]: https://noir-lang.org
 [ProveKit]: https://github.com/worldfnd/provekit
