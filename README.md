@@ -114,7 +114,7 @@ The reference implementation accepts each capacity that is a multiple of 8 bits,
 
 ### Known answer tests
 
-The files `kats/minishake128.kat` and `kats/minishake256.kat` contains the KATs for MiniSHAKE128 and MiniSHAKE256, respectively.
+The files `kats/minishake128.kat` and `kats/minishake256.kat` contain the KATs for MiniSHAKE128 and MiniSHAKE256, respectively.
 Compute the SHA3-256 hashes of the KAT files:
 
 ```bash
