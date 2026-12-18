@@ -30,11 +30,11 @@ EXAMPLE_MESSAGE_LENS = (64, 128)
 EXAMPLE_DIGEST_LEN = 32
 
 
-def rotate_left(lane, rotation):
+def rotate_left(lane: int, rotation: int) -> int:
     return ((lane << rotation) | (lane >> (LANE_BIT_LEN - rotation))) & LANE_MASK
 
 
-def theta(lanes):
+def theta(lanes: list[int]) -> list[int]:
     parities = [0] * LANES_PER_PLANE
     for position, lane in enumerate(lanes):
         parities[position % LANES_PER_PLANE] ^= lane
@@ -46,11 +46,11 @@ def theta(lanes):
     ]
 
 
-def rho_pi(lanes):
+def rho_pi(lanes: list[int]) -> list[int]:
     return [rotate_left(lanes[source], ROTATION_OFFSETS[source]) for source in PI_SOURCE_LANES]
 
 
-def chi(lanes):
+def chi(lanes: list[int]) -> list[int]:
     mixed_lanes = []
     for plane_start in range(0, LANE_COUNT, LANES_PER_PLANE):
         plane = lanes[plane_start : plane_start + LANES_PER_PLANE]
@@ -61,7 +61,7 @@ def chi(lanes):
     return mixed_lanes
 
 
-def permute(state):
+def permute(state: bytearray) -> bytearray:
     lanes = [int.from_bytes(state[start : start + LANE_BYTE_LEN], "little") for start in range(0, STATE_BYTE_LEN, LANE_BYTE_LEN)]
     for round_constant in ROUND_CONSTANTS:
         lanes = chi(rho_pi(theta(lanes)))
@@ -69,7 +69,7 @@ def permute(state):
     return bytearray(b"".join(lane.to_bytes(LANE_BYTE_LEN, "little") for lane in lanes))
 
 
-def minishake(message, domain_separator, capacity, output_len):
+def minishake(message: bytes, domain_separator: int, capacity: int, output_len: int) -> bytes:
     if domain_separator not in DOMAIN_SEPARATORS:
         raise ValueError("domain separator must be in the range 0x01 to 0x7f")
 
@@ -91,15 +91,15 @@ def minishake(message, domain_separator, capacity, output_len):
     return bytes(output[:output_len])
 
 
-def minishake128(message, output_len, domain_separator=DEFAULT_DOMAIN_SEPARATOR):
+def minishake128(message: bytes, output_len: int, domain_separator: int = DEFAULT_DOMAIN_SEPARATOR) -> bytes:
     return minishake(message, domain_separator, MINISHAKE128_CAPACITY, output_len)
 
 
-def minishake256(message, output_len, domain_separator=DEFAULT_DOMAIN_SEPARATOR):
+def minishake256(message: bytes, output_len: int, domain_separator: int = DEFAULT_DOMAIN_SEPARATOR) -> bytes:
     return minishake(message, domain_separator, MINISHAKE256_CAPACITY, output_len)
 
 
-def write_example_inputs():
+def write_example_inputs() -> None:
     for function in (minishake128, minishake256):
         for message_len in EXAMPLE_MESSAGE_LENS:
             message = bytes(position % BYTE_VALUE_COUNT for position in range(message_len))
