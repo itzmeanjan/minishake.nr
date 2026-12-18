@@ -1,5 +1,5 @@
-use crate::chunk_layout::CHI_CHUNK_LEN;
-use crate::digit_base::{chi_bit, chi_digit, CHI_DIGIT_BASE, PARITY_DIGIT_BASE, power};
+use crate::keccak::lane::digits::base::{chi_bit, chi_digit, CHI_DIGIT_BASE, PARITY_DIGIT_BASE, power};
+use crate::keccak::lane::digits::chunk_layout::CHI_CHUNK_LEN;
 use crate::keccak_parameters::{BITS_PER_BYTE, LANE_BIT_LEN};
 
 global BOOLEANS: [bool; 2] = [false, true];

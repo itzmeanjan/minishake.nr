@@ -1,7 +1,7 @@
-use crate::chunk_layout::{CHI_CHUNK_COUNT, CHI_CHUNK_LAYOUT, CHI_CHUNK_LEN};
-use crate::digit_base::{CHI_BASE_POWERS, CHI_DIGIT_OFFSET, CHI_LANE_WEIGHT, PARITY_BASE_POWERS};
-use crate::digit_chunks::chi_chunks;
-use crate::lookup_tables::{byte_in_parity_base, chi_in_parity_base, parity_in_parity_base};
+use crate::keccak::lane::digits::base::{CHI_BASE_POWERS, CHI_DIGIT_OFFSET, CHI_LANE_WEIGHT, PARITY_BASE_POWERS};
+use crate::keccak::lane::digits::chunk_layout::{CHI_CHUNK_COUNT, CHI_CHUNK_LAYOUT, CHI_CHUNK_LEN};
+use crate::keccak::lane::digits::chunks::chi_chunks;
+use crate::keccak::lane::digits::lookup_tables::{byte_in_parity_base, chi_in_parity_base, parity_in_parity_base};
 use crate::parity_lane::ParityLane;
 
 global EVERY_CHI_DIGIT_OFFSET: Field = every_chi_digit_offset();

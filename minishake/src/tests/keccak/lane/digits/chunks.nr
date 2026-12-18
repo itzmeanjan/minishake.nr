@@ -1,6 +1,8 @@
-use crate::chunk_layout::{CHI_CHUNK_COUNT, CHI_CHUNK_LAYOUT, CHI_CHUNK_LEN, MAX_PARITY_CHUNK_COUNT};
-use crate::digit_base::{CHI_BASE_POWERS, CHI_DIGIT_BASE, PARITY_BASE_POWERS, PARITY_DIGIT_BASE, power};
-use crate::digit_chunks::{assert_recomposition, chi_chunks, parity_chunks};
+use crate::keccak::lane::digits::base::{CHI_BASE_POWERS, CHI_DIGIT_BASE, PARITY_BASE_POWERS, PARITY_DIGIT_BASE, power};
+use crate::keccak::lane::digits::chunk_layout::{
+    CHI_CHUNK_COUNT, CHI_CHUNK_LAYOUT, CHI_CHUNK_LEN, MAX_PARITY_CHUNK_COUNT,
+};
+use crate::keccak::lane::digits::chunks::{assert_recomposition, chi_chunks, parity_chunks};
 use crate::keccak_parameters::LANE_BIT_LEN;
 
 #[test]

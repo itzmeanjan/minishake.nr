@@ -1,4 +1,6 @@
-use crate::digit_base::{CHI_BASE_POWERS, chi_bit, chi_digit, CHI_DIGIT_BASE, PARITY_BASE_POWERS, PARITY_DIGIT_BASE};
+use crate::keccak::lane::digits::base::{
+    CHI_BASE_POWERS, chi_bit, chi_digit, CHI_DIGIT_BASE, PARITY_BASE_POWERS, PARITY_DIGIT_BASE,
+};
 use crate::keccak_parameters::LANE_BIT_LEN;
 
 global BOOLEANS: [bool; 2] = [false, true];

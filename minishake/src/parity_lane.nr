@@ -1,9 +1,11 @@
 use crate::chi_lane::ChiLane;
-use crate::chunk_layout::{MAX_PARITY_CHUNK_COUNT, MIN_PARITY_CHUNK_COUNT, PARITY_CHUNK_LAYOUTS};
-use crate::digit_base::{CHI_BASE_POWERS, MAX_PARITY_ADDEND_COUNT, PARITY_BASE_POWERS, PARITY_DIGIT_BASE};
-use crate::digit_chunks::parity_chunks;
+use crate::keccak::lane::digits::base::{
+    CHI_BASE_POWERS, MAX_PARITY_ADDEND_COUNT, PARITY_BASE_POWERS, PARITY_DIGIT_BASE,
+};
+use crate::keccak::lane::digits::chunk_layout::{MAX_PARITY_CHUNK_COUNT, MIN_PARITY_CHUNK_COUNT, PARITY_CHUNK_LAYOUTS};
+use crate::keccak::lane::digits::chunks::parity_chunks;
+use crate::keccak::lane::digits::lookup_tables::{byte_in_parity_base, parity_in_chi_base, parity_in_parity_base};
 use crate::keccak_parameters::{BITS_PER_BYTE, LANE_BIT_LEN, LANE_BYTE_LEN};
-use crate::lookup_tables::{byte_in_parity_base, parity_in_chi_base, parity_in_parity_base};
 
 #[derive(Eq)]
 pub struct ParityLane {
