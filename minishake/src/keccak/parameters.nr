@@ -1,6 +1,7 @@
 pub global BITS_PER_BYTE: u32 = 8;
 
 global STATE_BIT_LEN: u32 = 800;
+pub global STATE_BYTE_LEN: u32 = STATE_BIT_LEN / BITS_PER_BYTE;
 pub global PLANE_COUNT: u32 = 5;
 pub global LANES_PER_PLANE: u32 = 5;
 pub global LANE_COUNT: u32 = PLANE_COUNT * LANES_PER_PLANE;
