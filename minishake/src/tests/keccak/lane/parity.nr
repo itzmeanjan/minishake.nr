@@ -1,6 +1,6 @@
 use crate::keccak::lane::digits::base::{PARITY_BASE_POWERS, PARITY_DIGIT_BASE};
+use crate::keccak::lane::parity::{ParityLane, ParitySum};
 use crate::keccak_parameters::{LANE_BIT_LEN, LANE_COUNT, ROTATION_OFFSETS};
-use crate::parity_lane::{ParityLane, ParitySum};
 use crate::tests::words::{lane_from_word, rotate_left, SAMPLE_WORDS, word_from_lane};
 
 #[test]

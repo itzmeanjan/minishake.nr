@@ -1,4 +1,4 @@
-use crate::chi_lane::ChiLane;
+use crate::keccak::lane::chi::ChiLane;
 use crate::keccak::lane::digits::base::{
     CHI_BASE_POWERS, MAX_PARITY_ADDEND_COUNT, PARITY_BASE_POWERS, PARITY_DIGIT_BASE,
 };

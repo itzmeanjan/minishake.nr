@@ -1,8 +1,8 @@
-use crate::chi_lane::ChiLane;
+use crate::keccak::lane::chi::ChiLane;
+use crate::keccak::lane::parity::{ParityLane, ParitySum, RotatedParity};
 use crate::keccak_parameters::{
     LANE_COUNT, lane_index, LANES_PER_PLANE, PI_SOURCE_LANES, ROTATION_OFFSETS, ROUND_CONSTANTS, ROUND_COUNT,
 };
-use crate::parity_lane::{ParityLane, ParitySum, RotatedParity};
 
 global THETA_ROTATION: u32 = 1;
 global CHI_INPUT_LANE_COUNT: u32 = 3;
