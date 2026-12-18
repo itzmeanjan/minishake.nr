@@ -16,6 +16,10 @@ test: ## Runs the tests
 example-inputs: ## Generates the example inputs with the reference implementation
 	python3 reference/generate_example_inputs.py
 
+.PHONY: kats
+kats: ## Generates the known answer test files with the reference implementation
+	python3 reference/generate_kats.py
+
 .PHONY: examples
 examples: ## Runs each example with its known answer
 	@for example in $(EXAMPLES); do nargo execute $(NARGO_FLAGS) --package $$example || exit 1; done
