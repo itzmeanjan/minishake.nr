@@ -1,4 +1,4 @@
-use crate::keccak_parameters::{
+use crate::keccak::parameters::{
     LANE_BIT_LEN, LANE_COUNT, PI_SOURCE_LANES, ROTATION_OFFSETS, ROUND_CONSTANTS, ROUND_COUNT,
 };
 

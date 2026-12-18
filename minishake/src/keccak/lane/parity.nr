@@ -5,7 +5,7 @@ use crate::keccak::lane::digits::base::{
 use crate::keccak::lane::digits::chunk_layout::{MAX_PARITY_CHUNK_COUNT, MIN_PARITY_CHUNK_COUNT, PARITY_CHUNK_LAYOUTS};
 use crate::keccak::lane::digits::chunks::parity_chunks;
 use crate::keccak::lane::digits::lookup_tables::{byte_in_parity_base, parity_in_chi_base, parity_in_parity_base};
-use crate::keccak_parameters::{BITS_PER_BYTE, LANE_BIT_LEN, LANE_BYTE_LEN};
+use crate::keccak::parameters::{BITS_PER_BYTE, LANE_BIT_LEN, LANE_BYTE_LEN};
 
 #[derive(Eq)]
 pub struct ParityLane {

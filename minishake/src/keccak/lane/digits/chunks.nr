@@ -1,6 +1,6 @@
 use crate::keccak::lane::digits::base::{CHI_BASE_POWERS, CHI_DIGIT_BASE, PARITY_BASE_POWERS, PARITY_DIGIT_BASE, power};
 use crate::keccak::lane::digits::chunk_layout::{CHI_CHUNK_COUNT, CHI_CHUNK_LAYOUT, ChunkLayout, PARITY_CHUNK_LAYOUTS};
-use crate::keccak_parameters::LANE_BIT_LEN;
+use crate::keccak::parameters::LANE_BIT_LEN;
 
 pub fn parity_chunks<let CHUNK_COUNT: u32>(packed: Field, rotation: u32) -> [u32; CHUNK_COUNT] {
     // Safety: the next assertion binds the chunks, because each chunk is also the index of a read from its table.

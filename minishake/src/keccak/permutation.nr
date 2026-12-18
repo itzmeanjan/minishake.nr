@@ -1,6 +1,6 @@
 use crate::keccak::lane::chi::ChiLane;
 use crate::keccak::lane::parity::{ParityLane, ParitySum, RotatedParity};
-use crate::keccak_parameters::{
+use crate::keccak::parameters::{
     LANE_COUNT, lane_index, LANES_PER_PLANE, PI_SOURCE_LANES, ROTATION_OFFSETS, ROUND_CONSTANTS, ROUND_COUNT,
 };
 

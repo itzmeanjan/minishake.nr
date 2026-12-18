@@ -2,7 +2,7 @@ use crate::keccak::lane::digits::chunk_layout::{
     CHI_CHUNK_COUNT, CHI_CHUNK_LAYOUT, CHI_CHUNK_LEN, ChunkLayout, MAX_PARITY_CHUNK_COUNT, MIN_PARITY_CHUNK_COUNT,
     PARITY_CHUNK_LAYOUTS, PARITY_CHUNK_LEN,
 };
-use crate::keccak_parameters::LANE_BIT_LEN;
+use crate::keccak::parameters::LANE_BIT_LEN;
 
 #[test]
 fn parity_chunks_cover_the_lane_and_do_not_cross_the_wrap_position() {

@@ -1,5 +1,5 @@
 use crate::keccak::lane::parity::ParityLane;
-use crate::keccak_parameters::LANE_BIT_LEN;
+use crate::keccak::parameters::LANE_BIT_LEN;
 
 pub global SAMPLE_WORDS: [u32; 5] = [0x00000000, 0xffffffff, 0x80000001, 0x12345678, 0xdeadbeef];
 

@@ -3,7 +3,7 @@ use crate::keccak::lane::digits::chunk_layout::{
     CHI_CHUNK_COUNT, CHI_CHUNK_LAYOUT, CHI_CHUNK_LEN, MAX_PARITY_CHUNK_COUNT,
 };
 use crate::keccak::lane::digits::chunks::{assert_recomposition, chi_chunks, parity_chunks};
-use crate::keccak_parameters::LANE_BIT_LEN;
+use crate::keccak::parameters::LANE_BIT_LEN;
 
 #[test]
 fn parity_chunks_split_a_lane_at_the_wrap_position() {

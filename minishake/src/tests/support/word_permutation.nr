@@ -1,7 +1,7 @@
-use crate::keccak_parameters::{
+use crate::keccak::parameters::{
     LANE_COUNT, lane_index, LANES_PER_PLANE, PI_SOURCE_LANES, PLANE_COUNT, ROTATION_OFFSETS, ROUND_CONSTANTS,
 };
-use crate::tests::words::rotate_left;
+use crate::tests::support::words::rotate_left;
 
 pub unconstrained fn permute_words(state: [u32; LANE_COUNT]) -> [u32; LANE_COUNT] {
     let mut round_state = state;

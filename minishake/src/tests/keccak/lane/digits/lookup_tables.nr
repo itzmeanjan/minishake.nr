@@ -5,7 +5,7 @@ use crate::keccak::lane::digits::chunk_layout::{CHI_CHUNK_LEN, PARITY_CHUNK_LEN}
 use crate::keccak::lane::digits::lookup_tables::{
     byte_in_parity_base, chi_in_parity_base, parity_in_chi_base, parity_in_parity_base,
 };
-use crate::keccak_parameters::{BITS_PER_BYTE, LANE_BIT_LEN};
+use crate::keccak::parameters::{BITS_PER_BYTE, LANE_BIT_LEN};
 
 global BYTE_VALUE_COUNT: u32 = 1 << BITS_PER_BYTE;
 

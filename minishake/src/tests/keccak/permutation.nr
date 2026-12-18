@@ -1,7 +1,7 @@
-use crate::keccak_parameters::LANE_COUNT;
-use crate::permutation::permute;
-use crate::tests::word_permutation::permute_words;
-use crate::tests::words::{lane_from_word, word_from_lane};
+use crate::keccak::parameters::LANE_COUNT;
+use crate::keccak::permutation::permute;
+use crate::tests::support::word_permutation::permute_words;
+use crate::tests::support::words::{lane_from_word, word_from_lane};
 
 global ZERO_WORDS: [u32; LANE_COUNT] = [0; LANE_COUNT];
 global PERMUTED_ZERO_WORDS: [u32; LANE_COUNT] = [

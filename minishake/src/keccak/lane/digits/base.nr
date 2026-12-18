@@ -1,4 +1,4 @@
-use crate::keccak_parameters::LANE_BIT_LEN;
+use crate::keccak::parameters::LANE_BIT_LEN;
 
 pub global MAX_PARITY_ADDEND_COUNT: u32 = 3;
 pub global PARITY_DIGIT_BASE: u32 = MAX_PARITY_ADDEND_COUNT + 1;

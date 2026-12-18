@@ -1,8 +1,8 @@
 use crate::keccak::lane::chi::ChiLane;
 use crate::keccak::lane::digits::base::{CHI_BASE_POWERS, CHI_DIGIT_BASE};
 use crate::keccak::lane::parity::ParitySum;
-use crate::keccak_parameters::{LANE_BIT_LEN, LANE_COUNT, ROTATION_OFFSETS, ROUND_CONSTANTS};
-use crate::tests::words::{lane_from_word, rotate_left, SAMPLE_WORDS, word_from_lane};
+use crate::keccak::parameters::{LANE_BIT_LEN, LANE_COUNT, ROTATION_OFFSETS, ROUND_CONSTANTS};
+use crate::tests::support::words::{lane_from_word, rotate_left, SAMPLE_WORDS, word_from_lane};
 
 #[test]
 fn chi_matches_the_word_chi() {

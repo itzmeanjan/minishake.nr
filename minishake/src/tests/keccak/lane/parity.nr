@@ -1,7 +1,7 @@
 use crate::keccak::lane::digits::base::{PARITY_BASE_POWERS, PARITY_DIGIT_BASE};
 use crate::keccak::lane::parity::{ParityLane, ParitySum};
-use crate::keccak_parameters::{LANE_BIT_LEN, LANE_COUNT, ROTATION_OFFSETS};
-use crate::tests::words::{lane_from_word, rotate_left, SAMPLE_WORDS, word_from_lane};
+use crate::keccak::parameters::{LANE_BIT_LEN, LANE_COUNT, ROTATION_OFFSETS};
+use crate::tests::support::words::{lane_from_word, rotate_left, SAMPLE_WORDS, word_from_lane};
 
 #[test]
 fn words_survive_the_conversion_to_a_lane_and_back() {

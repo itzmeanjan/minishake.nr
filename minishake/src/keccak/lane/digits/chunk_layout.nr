@@ -1,4 +1,4 @@
-use crate::keccak_parameters::LANE_BIT_LEN;
+use crate::keccak::parameters::LANE_BIT_LEN;
 
 pub global PARITY_CHUNK_LEN: u32 = 4;
 pub global MIN_PARITY_CHUNK_COUNT: u32 = chunk_count(LANE_BIT_LEN, PARITY_CHUNK_LEN);
