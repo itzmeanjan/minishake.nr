@@ -1,0 +1,10 @@
+[package]
+name = "minishake128_64_bytes"
+type = "bin"
+version = "0.1.0"
+authors = ["Anjan Roy <hello@itzmeanjan.in>"]
+compiler_version = ">=1.0.0"
+license = "MIT"
+
+[dependencies]
+minishake = { path = "../../minishake" }

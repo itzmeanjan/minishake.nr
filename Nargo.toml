@@ -1,2 +1,8 @@
 [workspace]
-members = ["minishake"]
+members = [
+    "minishake",
+    "examples/minishake128_64_bytes",
+    "examples/minishake128_128_bytes",
+    "examples/minishake256_64_bytes",
+    "examples/minishake256_128_bytes",
+]
