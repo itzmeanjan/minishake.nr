@@ -33,7 +33,7 @@ This table shows the cost to hash the concatenation of two 32-byte digests into 
 | **MiniSHAKE128** | **17,107** | **31,332** | **32%** |
 
 > [!TIP]
-> MiniSHAKE128 has the lowest cost in the first table, because MiniSHAKE128 uses the smallest permutation.
+> MiniSHAKE128 has the lowest cost in the first table, because it has the smallest permutation state width.
 > SHAKE128, TurboSHAKE128 and MiniSHAKE128 each need only one permutation call.
 
 This table shows the cost to hash the concatenation of two 64-byte digests into one 64-byte digest:
@@ -45,7 +45,7 @@ This table shows the cost to hash the concatenation of two 64-byte digests into 
 | MiniSHAKE256 | 73,893 | 134,231 | 137% |
 
 > [!IMPORTANT]
-> MiniSHAKE256 has the highest cost in the second table, because MiniSHAKE256 needs five permutation calls.
+> MiniSHAKE256 has the highest cost in the second table, because its small block size results in five permutation calls.
 > SHAKE256 and TurboSHAKE256 each need only one permutation call.
 
 > [!NOTE]
