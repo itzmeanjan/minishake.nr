@@ -58,7 +58,7 @@ The value of `DEFAULT_DOMAIN_SEPARATOR` is `0x01`.
 ## Cost
 
 The directory `examples/` contains one example circuit for each function.
-Each example circuit checks that a public digest is the MiniSHAKE output for a private message.
+Each example circuit proves the knowledge of a secret preimage, the `message`, for a public MiniSHAKE digest.
 The digest length in each example circuit is the recommended minimum output size.
 The message in each example circuit has the length of two digests, as in 2-to-1 hashing.
 The table shows the cost of each example circuit:
