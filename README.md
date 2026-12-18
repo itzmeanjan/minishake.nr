@@ -75,7 +75,9 @@ To get the constraint and witness counts for your tool versions, run `make bench
 
 To run the library tests, run `make test`.
 To run the known answer tests (KATs), run `make test-kats`.
-To see all `make` commands, run `make help`.
+
+> [!NOTE]
+> To see all `make` commands, run `make help`.
 
 ### Reference implementation
 
