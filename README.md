@@ -69,12 +69,25 @@ The table shows the cost of each example circuit:
 | `minishake256` | 128 bytes | 64 bytes | 5 | 73,893 | 134,231 |
 
 The constraint and witness counts are from `nargo` 1.0.0-beta.26 and `provekit-cli` 1.0.3.
-To get the constraint and witness counts for your tool versions, run `make bench`.
+Get the constraint and witness counts for your tool versions:
+
+```bash
+make bench
+```
 
 ## Testing
 
-To run the library tests, run `make test`.
-To run the known answer tests (KATs), run `make test-kats`.
+Run the library tests:
+
+```bash
+make test
+```
+
+Run the known answer tests (KATs):
+
+```bash
+make test-kats
+```
 
 > [!NOTE]
 > To see all `make` commands, run `make help`.
@@ -103,7 +116,11 @@ The package `known_answer_tests/` contains one Noir test for each entry in the K
 `make generate-kats` writes the KAT files and the Noir tests for the KATs.
 Do not edit the KAT files, because `make generate-kats` overwrites them.
 Do not edit the Noir tests for the KATs, because `make generate-kats` overwrites them.
-After you change the reference implementation, run `make generate-kats`.
+After you change the reference implementation, generate the KATs again:
+
+```bash
+make generate-kats
+```
 
 ## Limits
 
