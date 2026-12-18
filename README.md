@@ -1,14 +1,11 @@
 # minishake.nr
 
-This repository contains a [Noir] library for the MiniSHAKE family of extendable output functions.
+This repository contains a [Noir] library for MiniSHAKE.
 The library is optimized for having a low number of R1CS constraints in [ProveKit] proving backend.
 
-MiniSHAKE is a family of extendable output functions (XOFs).
-The Keccak team specifies MiniSHAKE in the [MiniSHAKE paper].
+MiniSHAKE is a family of extendable output functions (XOFs), specified in the [MiniSHAKE paper].
 MiniSHAKE uses the Keccak-p[800] permutation with 12 rounds.
-The Keccak-p[800] permutation has a state of 800 bits.
-SHAKE uses a permutation with a state of 1600 bits.
-For a short message, MiniSHAKE needs fewer Boolean operations than SHAKE.
+For a short message, MiniSHAKE needs fewer Boolean operations than SHAKE, standardized as part of [FIPS 202].
 
 The library has two functions:
 
@@ -149,10 +146,12 @@ The library has the MIT license.
 
 ## References
 
+- [FIPS 202]
 - [MiniSHAKE paper]
 - [Noir]
 - [ProveKit]
 
+[FIPS 202]: https://csrc.nist.gov/pubs/fips/202/final
 [MiniSHAKE paper]: https://eprint.iacr.org/2026/2363
 [Noir]: https://noir-lang.org
 [ProveKit]: https://github.com/worldfnd/provekit
