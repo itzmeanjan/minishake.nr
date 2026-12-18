@@ -7,7 +7,6 @@ use crate::keccak::lane::digits::chunks::parity_chunks;
 use crate::keccak::lane::digits::lookup_tables::{byte_in_parity_base, parity_in_chi_base, parity_in_parity_base};
 use crate::keccak::parameters::{BITS_PER_BYTE, LANE_BIT_LEN, LANE_BYTE_LEN};
 
-#[derive(Eq)]
 pub struct ParityLane {
     pub(crate) packed: Field,
 }
@@ -34,7 +33,7 @@ impl ParityLane {
     pub fn to_le_bytes(self) -> [u8; LANE_BYTE_LEN] {
         // Safety: the next assertion binds the bytes, because each byte has a different packed form.
         let bytes = unsafe { self.byte_hints() };
-        assert(ParityLane::from_le_bytes(bytes) == self, "lane has a digit that is not a bit");
+        assert_eq(ParityLane::from_le_bytes(bytes).packed - self.packed, 0, "lane has a digit that is not a bit");
 
         bytes
     }

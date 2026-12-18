@@ -41,7 +41,7 @@ pub fn assert_recomposition<let CHUNK_COUNT: u32, let MAX_CHUNK_COUNT: u32>(
     for chunk_index in 0..CHUNK_COUNT {
         recomposed += chunks[chunk_index] as Field * base_powers[layout.offsets[chunk_index]];
     }
-    assert_eq(recomposed, packed, "lane has a digit outside its chunks");
+    assert_eq(recomposed - packed, 0, "lane has a digit outside its chunks");
 }
 
 unconstrained fn chunk_hints<let CHUNK_COUNT: u32, let MAX_CHUNK_COUNT: u32>(

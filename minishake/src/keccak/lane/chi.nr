@@ -43,7 +43,7 @@ fn xor_constant_chunk(chunk: Field, constant_chunk: u32) -> Field {
         let digit_sum = chunk + byte_in_parity_base(constant_chunk as u8);
         // Safety: the next assertion binds the table index to the digit sum.
         let table_index = unsafe { table_index_hint(digit_sum) };
-        assert_eq(table_index as Field, digit_sum);
+        assert_eq(table_index as Field - digit_sum, 0);
 
         parity_in_parity_base(table_index, CHI_CHUNK_LEN)
     }
