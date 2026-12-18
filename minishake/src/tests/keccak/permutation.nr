@@ -17,13 +17,13 @@ global PERMUTED_COUNTING_WORDS: [u32; LANE_COUNT] = [
 ];
 
 #[test]
-unconstrained fn word_permutation_matches_the_python_model() {
+unconstrained fn word_permutation_matches_the_known_answers() {
     assert_eq(permute_words(ZERO_WORDS), PERMUTED_ZERO_WORDS);
     assert_eq(permute_words(COUNTING_WORDS), PERMUTED_COUNTING_WORDS);
 }
 
 #[test]
-fn permutation_of_constant_states_matches_the_python_model() {
+fn permutation_of_constant_states_matches_the_known_answers() {
     assert_eq(permute_through_lanes(ZERO_WORDS), PERMUTED_ZERO_WORDS);
     assert_eq(permute_through_lanes(COUNTING_WORDS), PERMUTED_COUNTING_WORDS);
 }

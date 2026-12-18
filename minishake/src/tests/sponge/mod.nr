@@ -17,7 +17,7 @@ global TWO_BLOCK_MESSAGE_OUTPUT_AT_RATE_99: [u8; VECTOR_LEN] = decode_hex(
 );
 
 #[test]
-fn outputs_match_the_python_model() {
+fn outputs_match_the_known_answers() {
     assert_eq(sponge::<68, DOMAIN_SEPARATOR, 0, VECTOR_LEN>([]), EMPTY_MESSAGE_OUTPUT_AT_RATE_68);
     assert_eq(sponge::<36, DOMAIN_SEPARATOR, 36, VECTOR_LEN>(counting_bytes()), TWO_BLOCK_MESSAGE_OUTPUT_AT_RATE_36);
     assert_eq(sponge::<99, DOMAIN_SEPARATOR, 100, VECTOR_LEN>(counting_bytes()), TWO_BLOCK_MESSAGE_OUTPUT_AT_RATE_99);

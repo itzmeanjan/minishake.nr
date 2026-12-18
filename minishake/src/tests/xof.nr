@@ -3,7 +3,7 @@ use crate::tests::support::hex::decode_hex;
 use crate::xof::{DEFAULT_DOMAIN_SEPARATOR, minishake, minishake128, minishake256};
 
 #[test]
-fn minishake128_matches_the_python_model() {
+fn minishake128_matches_the_known_answers() {
     assert_eq(
         minishake128::<DEFAULT_DOMAIN_SEPARATOR, 0, 32>(counting_bytes()),
         decode_hex(
@@ -31,7 +31,7 @@ fn minishake128_matches_the_python_model() {
 }
 
 #[test]
-fn minishake256_matches_the_python_model() {
+fn minishake256_matches_the_known_answers() {
     assert_eq(
         minishake256::<DEFAULT_DOMAIN_SEPARATOR, 0, 32>(counting_bytes()),
         decode_hex(
