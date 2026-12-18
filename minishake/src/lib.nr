@@ -3,4 +3,4 @@ mod sponge;
 mod tests;
 mod xof;
 
-pub use xof::{minishake128, minishake256};
+pub use xof::{DEFAULT_DOMAIN_SEPARATOR, minishake128, minishake256};

@@ -1,6 +1,8 @@
 use crate::keccak::parameters::{BITS_PER_BYTE, STATE_BYTE_LEN};
 use crate::sponge::sponge;
 
+pub global DEFAULT_DOMAIN_SEPARATOR: u8 = 0x01;
+
 global MAX_CAPACITY: u32 = 512;
 global CAPACITY_PER_SECURITY_BIT: u32 = 2;
 global MINISHAKE128_CAPACITY: u32 = CAPACITY_PER_SECURITY_BIT * 128;
