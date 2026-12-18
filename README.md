@@ -55,26 +55,6 @@ If your application uses MiniSHAKE for only one purpose, use `DEFAULT_DOMAIN_SEP
 If your application uses MiniSHAKE for many purposes, use a different domain separator for each purpose.
 The value of `DEFAULT_DOMAIN_SEPARATOR` is `0x01`.
 
-### Incorrect compiler reports
-
-`nargo` shows this incorrect report when you compile a circuit that uses the library:
-
-```text
-bug: Brillig function call isn't properly covered by a manual constraint
-```
-
-The report says that the circuit does not constrain the result of an unconstrained function.
-The library constrains the result of each unconstrained function that it calls.
-The report occurs because the default search distance of `nargo` is too short to find the constraints.
-
-Without the `--deny-warnings` option, the report does not stop the compilation.
-With the `--deny-warnings` option, the report stops the compilation.
-To remove the report, compile with a longer search distance:
-
-```bash
-nargo compile --brillig-constraints-check-max-ancestor-distance 100000
-```
-
 ## Cost
 
 The directory `examples/` contains one example circuit for each function.
@@ -85,8 +65,8 @@ The table shows the cost of each example circuit:
 
 | Function | Message length | Digest length | Permutation calls | R1CS constraints | Witnesses |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `minishake128` | 64 bytes | 32 bytes | 1 | 17,108 | 31,333 |
-| `minishake256` | 128 bytes | 64 bytes | 5 | 73,909 | 134,247 |
+| `minishake128` | 64 bytes | 32 bytes | 1 | 17,107 | 31,332 |
+| `minishake256` | 128 bytes | 64 bytes | 5 | 73,893 | 134,231 |
 
 The constraint and witness counts are from `nargo` 1.0.0-beta.26 and `provekit-cli` 1.0.3.
 To get the constraint and witness counts for your tool versions, run `make bench`.
