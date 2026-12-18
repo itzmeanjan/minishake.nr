@@ -112,10 +112,6 @@ After you change the reference implementation, run `make generate-kats`.
 - The output length is fixed at compile time.
 - The minimum output length is 1 byte.
 
-## License
-
-The library has the MIT license.
-
 ## References
 
 - [FIPS 202]
