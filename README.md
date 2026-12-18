@@ -66,7 +66,7 @@ To run the `make` commands in this repository, you need more software:
 | `provekit-cli`, from [ProveKit] | 1.0.3 | Counts the constraints and witnesses for `make bench` |
 | Python | 3.14.8 | Runs the reference implementation and the generator scripts |
 | GNU Make | 4.4.1 | Runs the `make` commands |
-| OpenSSL | 4.0.3 | Computes the SHA3-256 hashes of the KAT files |
+| OpenSSL | 4.0.3 | Computes the SHA3-256 hashes of the known answer test files |
 
 The Python scripts use only the Python standard library.
 
