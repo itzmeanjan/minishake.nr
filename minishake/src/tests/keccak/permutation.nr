@@ -44,13 +44,13 @@ fn permutation_to_fewer_lanes_gives_the_first_lanes() {
     assert_prefix::<17>();
 }
 
-fn permute_through_lanes<let OUTPUT_LANE_COUNT: u32>(state: [u32; LANE_COUNT]) -> [u32; OUTPUT_LANE_COUNT] {
-    permute(state.map(|word| lane_from_word(word))).map(|lane| word_from_lane(lane))
-}
-
 fn assert_prefix<let OUTPUT_LANE_COUNT: u32>() {
     let prefix: [u32; OUTPUT_LANE_COUNT] = permute_through_lanes(COUNTING_WORDS);
     for position in 0..OUTPUT_LANE_COUNT {
         assert_eq(prefix[position], PERMUTED_COUNTING_WORDS[position]);
     }
+}
+
+fn permute_through_lanes<let OUTPUT_LANE_COUNT: u32>(state: [u32; LANE_COUNT]) -> [u32; OUTPUT_LANE_COUNT] {
+    permute(state.map(|word| lane_from_word(word))).map(|lane| word_from_lane(lane))
 }

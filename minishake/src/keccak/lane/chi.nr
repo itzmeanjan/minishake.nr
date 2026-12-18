@@ -12,10 +12,6 @@ pub struct ChiLane {
 }
 
 impl ChiLane {
-    pub fn zero() -> Self {
-        ChiLane { packed: 0 }
-    }
-
     pub fn chi(self, next: Self, second_next: Self) -> ParityLane {
         self.chi_then_xor_constant(next, second_next, 0)
     }
@@ -33,6 +29,10 @@ impl ChiLane {
         }
 
         ParityLane { packed }
+    }
+
+    pub fn zero() -> Self {
+        ChiLane { packed: 0 }
     }
 }
 

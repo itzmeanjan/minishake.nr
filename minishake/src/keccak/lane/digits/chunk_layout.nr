@@ -15,6 +15,15 @@ pub struct ChunkLayout<let MAX_CHUNK_COUNT: u32> {
     pub chunk_count: u32,
 }
 
+fn parity_chunk_layouts() -> [ChunkLayout<MAX_PARITY_CHUNK_COUNT>; LANE_BIT_LEN] {
+    let mut layouts = [ChunkLayout::for_rotation(0, PARITY_CHUNK_LEN); LANE_BIT_LEN];
+    for rotation in 1..LANE_BIT_LEN {
+        layouts[rotation] = ChunkLayout::for_rotation(rotation, PARITY_CHUNK_LEN);
+    }
+
+    layouts
+}
+
 impl<let MAX_CHUNK_COUNT: u32> ChunkLayout<MAX_CHUNK_COUNT> {
     fn for_rotation(rotation: u32, max_chunk_len: u32) -> Self {
         let wrap_position = LANE_BIT_LEN - rotation;
@@ -45,13 +54,4 @@ impl<let MAX_CHUNK_COUNT: u32> ChunkLayout<MAX_CHUNK_COUNT> {
 
 fn chunk_count(bit_len: u32, max_chunk_len: u32) -> u32 {
     (bit_len + max_chunk_len - 1) / max_chunk_len
-}
-
-fn parity_chunk_layouts() -> [ChunkLayout<MAX_PARITY_CHUNK_COUNT>; LANE_BIT_LEN] {
-    let mut layouts = [ChunkLayout::for_rotation(0, PARITY_CHUNK_LEN); LANE_BIT_LEN];
-    for rotation in 1..LANE_BIT_LEN {
-        layouts[rotation] = ChunkLayout::for_rotation(rotation, PARITY_CHUNK_LEN);
-    }
-
-    layouts
 }

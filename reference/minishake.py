@@ -30,8 +30,50 @@ EXAMPLE_MESSAGE_LENS = (64, 128)
 EXAMPLE_DIGEST_LEN = 32
 
 
-def rotate_left(lane: int, rotation: int) -> int:
-    return ((lane << rotation) | (lane >> (LANE_BIT_LEN - rotation))) & LANE_MASK
+def write_example_inputs() -> None:
+    for function in (minishake128, minishake256):
+        for message_len in EXAMPLE_MESSAGE_LENS:
+            message = bytes(position % BYTE_VALUE_COUNT for position in range(message_len))
+            digest = function(message, EXAMPLE_DIGEST_LEN)
+            example_directory = EXAMPLES_DIRECTORY / f"{function.__name__}_{message_len}_bytes"
+            (example_directory / "Prover.toml").write_text(f"message = {list(message)}\ndigest = {list(digest)}\n")
+            print(f"{function.__name__} {message_len} {digest.hex()}")
+
+
+def minishake128(message: bytes, output_len: int, domain_separator: int = DEFAULT_DOMAIN_SEPARATOR) -> bytes:
+    return minishake(message, domain_separator, MINISHAKE128_CAPACITY, output_len)
+
+
+def minishake256(message: bytes, output_len: int, domain_separator: int = DEFAULT_DOMAIN_SEPARATOR) -> bytes:
+    return minishake(message, domain_separator, MINISHAKE256_CAPACITY, output_len)
+
+
+def minishake(message: bytes, domain_separator: int, capacity: int, output_len: int) -> bytes:
+    if domain_separator not in DOMAIN_SEPARATORS:
+        raise ValueError("domain separator must be in the range 0x01 to 0x7f")
+
+    rate = STATE_BYTE_LEN - capacity // BITS_PER_BYTE
+    rate_word_count = rate // LANE_BYTE_LEN
+    message_words = words_from_bytes(pad(message, domain_separator, rate))
+
+    state = [0] * LANE_COUNT
+    for block_start in range(0, len(message_words), rate_word_count):
+        for position in range(rate_word_count):
+            state[position] ^= message_words[block_start + position]
+        state = permute(state)
+
+    output_words = state[:rate_word_count]
+    while len(output_words) * LANE_BYTE_LEN < output_len:
+        state = permute(state)
+        output_words += state[:rate_word_count]
+    return bytes_from_words(output_words)[:output_len]
+
+
+def permute(state: list[int]) -> list[int]:
+    for round_constant in ROUND_CONSTANTS:
+        state = chi(rho_pi(theta(state)))
+        state[0] ^= round_constant
+    return state
 
 
 def theta(lanes: list[int]) -> list[int]:
@@ -61,19 +103,8 @@ def chi(lanes: list[int]) -> list[int]:
     return mixed_lanes
 
 
-def permute(state: list[int]) -> list[int]:
-    for round_constant in ROUND_CONSTANTS:
-        state = chi(rho_pi(theta(state)))
-        state[0] ^= round_constant
-    return state
-
-
-def words_from_bytes(data: bytes) -> list[int]:
-    return [int.from_bytes(data[start : start + LANE_BYTE_LEN], "little") for start in range(0, len(data), LANE_BYTE_LEN)]
-
-
-def bytes_from_words(words: list[int]) -> bytes:
-    return b"".join(word.to_bytes(LANE_BYTE_LEN, "little") for word in words)
+def rotate_left(lane: int, rotation: int) -> int:
+    return ((lane << rotation) | (lane >> (LANE_BIT_LEN - rotation))) & LANE_MASK
 
 
 def pad(message: bytes, domain_separator: int, rate: int) -> bytes:
@@ -83,43 +114,12 @@ def pad(message: bytes, domain_separator: int, rate: int) -> bytes:
     return bytes(padded)
 
 
-def minishake(message: bytes, domain_separator: int, capacity: int, output_len: int) -> bytes:
-    if domain_separator not in DOMAIN_SEPARATORS:
-        raise ValueError("domain separator must be in the range 0x01 to 0x7f")
-
-    rate = STATE_BYTE_LEN - capacity // BITS_PER_BYTE
-    rate_word_count = rate // LANE_BYTE_LEN
-    message_words = words_from_bytes(pad(message, domain_separator, rate))
-
-    state = [0] * LANE_COUNT
-    for block_start in range(0, len(message_words), rate_word_count):
-        for position in range(rate_word_count):
-            state[position] ^= message_words[block_start + position]
-        state = permute(state)
-
-    output_words = state[:rate_word_count]
-    while len(output_words) * LANE_BYTE_LEN < output_len:
-        state = permute(state)
-        output_words += state[:rate_word_count]
-    return bytes_from_words(output_words)[:output_len]
+def words_from_bytes(data: bytes) -> list[int]:
+    return [int.from_bytes(data[start : start + LANE_BYTE_LEN], "little") for start in range(0, len(data), LANE_BYTE_LEN)]
 
 
-def minishake128(message: bytes, output_len: int, domain_separator: int = DEFAULT_DOMAIN_SEPARATOR) -> bytes:
-    return minishake(message, domain_separator, MINISHAKE128_CAPACITY, output_len)
-
-
-def minishake256(message: bytes, output_len: int, domain_separator: int = DEFAULT_DOMAIN_SEPARATOR) -> bytes:
-    return minishake(message, domain_separator, MINISHAKE256_CAPACITY, output_len)
-
-
-def write_example_inputs() -> None:
-    for function in (minishake128, minishake256):
-        for message_len in EXAMPLE_MESSAGE_LENS:
-            message = bytes(position % BYTE_VALUE_COUNT for position in range(message_len))
-            digest = function(message, EXAMPLE_DIGEST_LEN)
-            example_directory = EXAMPLES_DIRECTORY / f"{function.__name__}_{message_len}_bytes"
-            (example_directory / "Prover.toml").write_text(f"message = {list(message)}\ndigest = {list(digest)}\n")
-            print(f"{function.__name__} {message_len} {digest.hex()}")
+def bytes_from_words(words: list[int]) -> bytes:
+    return b"".join(word.to_bytes(LANE_BYTE_LEN, "little") for word in words)
 
 
 if __name__ == "__main__":

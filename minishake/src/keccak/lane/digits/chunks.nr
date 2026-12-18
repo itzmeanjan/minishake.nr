@@ -23,6 +23,14 @@ pub fn chi_chunks(packed: Field) -> [u32; CHI_CHUNK_COUNT] {
     chunks
 }
 
+unconstrained fn parity_chunk_hints<let CHUNK_COUNT: u32>(packed: Field, rotation: u32) -> [u32; CHUNK_COUNT] {
+    chunk_hints(packed, PARITY_CHUNK_LAYOUTS[rotation], PARITY_DIGIT_BASE)
+}
+
+unconstrained fn chi_chunk_hints(packed: Field) -> [u32; CHI_CHUNK_COUNT] {
+    chunk_hints(packed, CHI_CHUNK_LAYOUT, CHI_DIGIT_BASE)
+}
+
 pub fn assert_recomposition<let CHUNK_COUNT: u32, let MAX_CHUNK_COUNT: u32>(
     packed: Field,
     chunks: [u32; CHUNK_COUNT],
@@ -34,14 +42,6 @@ pub fn assert_recomposition<let CHUNK_COUNT: u32, let MAX_CHUNK_COUNT: u32>(
         recomposed += chunks[chunk_index] as Field * base_powers[layout.offsets[chunk_index]];
     }
     assert_eq(recomposed, packed, "lane has a digit outside its chunks");
-}
-
-unconstrained fn parity_chunk_hints<let CHUNK_COUNT: u32>(packed: Field, rotation: u32) -> [u32; CHUNK_COUNT] {
-    chunk_hints(packed, PARITY_CHUNK_LAYOUTS[rotation], PARITY_DIGIT_BASE)
-}
-
-unconstrained fn chi_chunk_hints(packed: Field) -> [u32; CHI_CHUNK_COUNT] {
-    chunk_hints(packed, CHI_CHUNK_LAYOUT, CHI_DIGIT_BASE)
 }
 
 unconstrained fn chunk_hints<let CHUNK_COUNT: u32, let MAX_CHUNK_COUNT: u32>(

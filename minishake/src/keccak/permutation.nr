@@ -46,20 +46,6 @@ fn theta(state: [ParityLane; LANE_COUNT]) -> [ParitySum; LANE_COUNT] {
     sums
 }
 
-fn column_parity(state: [ParityLane; LANE_COUNT], column: u32) -> RotatedParity {
-    let first_three_planes_parity = ParitySum::of([
-        state[lane_index(column, 0)],
-        state[lane_index(column, 1)],
-        state[lane_index(column, 2)],
-    ])
-        .parity();
-
-    ParitySum::of(
-        [first_three_planes_parity, state[lane_index(column, 3)], state[lane_index(column, 4)]],
-    )
-        .parity_with_rotation(THETA_ROTATION)
-}
-
 fn rho_pi<let OUTPUT_LANE_COUNT: u32>(sums: [ParitySum; LANE_COUNT]) -> [ChiLane; LANE_COUNT] {
     let mut lanes = [ChiLane::zero(); LANE_COUNT];
     for position in 0..LANE_COUNT {
@@ -90,13 +76,6 @@ fn chi_iota<let OUTPUT_LANE_COUNT: u32>(
     state
 }
 
-fn chi_input_position(output_position: u32, distance: u32) -> u32 {
-    let column = output_position % LANES_PER_PLANE;
-    let plane = output_position / LANES_PER_PLANE;
-
-    lane_index((column + distance) % LANES_PER_PLANE, plane)
-}
-
 fn is_chi_input(position: u32, output_lane_count: u32) -> bool {
     let mut is_input = false;
     for output_position in 0..output_lane_count {
@@ -106,4 +85,25 @@ fn is_chi_input(position: u32, output_lane_count: u32) -> bool {
     }
 
     is_input
+}
+
+fn column_parity(state: [ParityLane; LANE_COUNT], column: u32) -> RotatedParity {
+    let first_three_planes_parity = ParitySum::of([
+        state[lane_index(column, 0)],
+        state[lane_index(column, 1)],
+        state[lane_index(column, 2)],
+    ])
+        .parity();
+
+    ParitySum::of(
+        [first_three_planes_parity, state[lane_index(column, 3)], state[lane_index(column, 4)]],
+    )
+        .parity_with_rotation(THETA_ROTATION)
+}
+
+fn chi_input_position(output_position: u32, distance: u32) -> u32 {
+    let column = output_position % LANES_PER_PLANE;
+    let plane = output_position / LANES_PER_PLANE;
+
+    lane_index((column + distance) % LANES_PER_PLANE, plane)
 }

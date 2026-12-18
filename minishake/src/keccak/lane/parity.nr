@@ -27,17 +27,8 @@ struct RotatedDigits {
 }
 
 impl ParityLane {
-    pub fn zero() -> Self {
-        ParityLane { packed: 0 }
-    }
-
-    pub fn from_le_bytes(bytes: [u8; LANE_BYTE_LEN]) -> Self {
-        let mut packed = 0;
-        for byte_index in 0..LANE_BYTE_LEN {
-            packed += byte_in_parity_base(bytes[byte_index]) * PARITY_BASE_POWERS[byte_index * BITS_PER_BYTE];
-        }
-
-        ParityLane { packed }
+    pub fn xor(self, other: Self) -> Self {
+        ParitySum::of([self, other]).parity()
     }
 
     pub fn to_le_bytes(self) -> [u8; LANE_BYTE_LEN] {
@@ -48,8 +39,13 @@ impl ParityLane {
         bytes
     }
 
-    pub fn xor(self, other: Self) -> Self {
-        ParitySum::of([self, other]).parity()
+    pub fn from_le_bytes(bytes: [u8; LANE_BYTE_LEN]) -> Self {
+        let mut packed = 0;
+        for byte_index in 0..LANE_BYTE_LEN {
+            packed += byte_in_parity_base(bytes[byte_index]) * PARITY_BASE_POWERS[byte_index * BITS_PER_BYTE];
+        }
+
+        ParityLane { packed }
     }
 
     unconstrained fn byte_hints(self) -> [u8; LANE_BYTE_LEN] {
@@ -63,22 +59,13 @@ impl ParityLane {
 
         bytes
     }
+
+    pub fn zero() -> Self {
+        ParityLane { packed: 0 }
+    }
 }
 
 impl ParitySum {
-    pub fn of<let ADDEND_COUNT: u32>(addends: [ParityLane; ADDEND_COUNT]) -> Self {
-        std::static_assert(
-            ADDEND_COUNT <= MAX_PARITY_ADDEND_COUNT,
-            "a digit cannot hold this many addends",
-        );
-        let mut packed = 0;
-        for addend in addends {
-            packed += addend.packed;
-        }
-
-        ParitySum { packed }
-    }
-
     pub fn parity(self) -> ParityLane {
         self.parity_with_rotation(0).unrotated
     }
@@ -126,5 +113,18 @@ impl ParitySum {
         }
 
         RotatedDigits { unrotated, rotated }
+    }
+
+    pub fn of<let ADDEND_COUNT: u32>(addends: [ParityLane; ADDEND_COUNT]) -> Self {
+        std::static_assert(
+            ADDEND_COUNT <= MAX_PARITY_ADDEND_COUNT,
+            "a digit cannot hold this many addends",
+        );
+        let mut packed = 0;
+        for addend in addends {
+            packed += addend.packed;
+        }
+
+        ParitySum { packed }
     }
 }
