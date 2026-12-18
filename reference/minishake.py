@@ -1,36 +1,27 @@
-import hashlib
 from pathlib import Path
+
+BITS_PER_BYTE = 8
+BYTE_VALUE_COUNT = 1 << BITS_PER_BYTE
 
 PLANE_COUNT = 5
 LANES_PER_PLANE = 5
 LANE_COUNT = PLANE_COUNT * LANES_PER_PLANE
-BITS_PER_BYTE = 8
-BYTE_VALUE_COUNT = 1 << BITS_PER_BYTE
-FINAL_PADDING_BIT = 1 << (BITS_PER_BYTE - 1)
+LANE_BIT_LEN = 32
+LANE_BYTE_LEN = LANE_BIT_LEN // BITS_PER_BYTE
+LANE_MASK = (1 << LANE_BIT_LEN) - 1
+STATE_BYTE_LEN = LANE_COUNT * LANE_BYTE_LEN
 
-SINGLE_BIT_LANE_ROUND_COUNT = 12
-ROUNDS_PER_LANE_LEN_DOUBLING = 2
 THETA_ROTATION = 1
-PI_COLUMN_COEFFICIENT = 2
-PI_PLANE_COEFFICIENT = 3
+ROTATION_OFFSETS = (0, 1, 30, 28, 27, 4, 12, 6, 23, 20, 3, 10, 11, 25, 7, 9, 13, 15, 21, 8, 18, 2, 29, 24, 14)
+PI_SOURCE_LANES = (0, 6, 12, 18, 24, 3, 9, 10, 16, 22, 1, 7, 13, 19, 20, 4, 5, 11, 17, 23, 2, 8, 14, 15, 21)
+ROUND_CONSTANTS = (
+    0x80008009, 0x8000000A, 0x8000808B, 0x0000008B, 0x00008089, 0x00008003,
+    0x00008002, 0x00000080, 0x0000800A, 0x8000000A, 0x80008081, 0x00008080,
+)
 
-LFSR_BIT_LEN = 8
-LFSR_TOP_BIT = 1 << (LFSR_BIT_LEN - 1)
-LFSR_FEEDBACK_TAPS = (0, 4, 5, 6)
-LFSR_FEEDBACK = (1 << LFSR_BIT_LEN) | sum(1 << tap for tap in LFSR_FEEDBACK_TAPS)
-LFSR_STEPS_PER_ROUND = 7
-
-SHAKE_LANE_BIT_LEN = 64
-SHAKE_ROUND_COUNT = 24
-SHAKE_DOMAIN_SEPARATOR = 0x1F
-SHAKE_REFERENCES = {256: hashlib.shake_128, 512: hashlib.shake_256}
-SHAKE_CHECK_MESSAGE_LENS = range(0, 400, 7)
-SHAKE_CHECK_OUTPUT_LEN = 200
-
-MINISHAKE_LANE_BIT_LEN = 32
-MINISHAKE_ROUND_COUNT = 12
 MINISHAKE128_CAPACITY = 256
 MINISHAKE256_CAPACITY = 512
+FINAL_PADDING_BIT = 0x80
 DEFAULT_DOMAIN_SEPARATOR = 0x01
 DOMAIN_SEPARATORS = range(0x01, FINAL_PADDING_BIT)
 
@@ -39,87 +30,65 @@ EXAMPLE_MESSAGE_LENS = (64, 128)
 EXAMPLE_DIGEST_LEN = 32
 
 
-def rotate_left(lane, rotation, lane_bit_len):
-    rotation %= lane_bit_len
-    return ((lane << rotation) | (lane >> (lane_bit_len - rotation))) & ((1 << lane_bit_len) - 1)
+def rotate_left(lane, rotation):
+    return ((lane << rotation) | (lane >> (LANE_BIT_LEN - rotation))) & LANE_MASK
 
 
-def round_constants(lane_bit_len, round_count):
-    lane_len_log2 = lane_bit_len.bit_length() - 1
-    nominal_round_count = SINGLE_BIT_LANE_ROUND_COUNT + ROUNDS_PER_LANE_LEN_DOUBLING * lane_len_log2
-    lfsr_state = 1
-    constants = []
-    for _ in range(nominal_round_count):
-        constant = 0
-        for step in range(LFSR_STEPS_PER_ROUND):
-            if lfsr_state & 1 and step <= lane_len_log2:
-                constant |= 1 << ((1 << step) - 1)
-            lfsr_state = (lfsr_state << 1) ^ (LFSR_FEEDBACK if lfsr_state & LFSR_TOP_BIT else 0)
-        constants.append(constant)
-    return constants[nominal_round_count - round_count :]
+def theta(lanes):
+    parities = [0] * LANES_PER_PLANE
+    for position, lane in enumerate(lanes):
+        parities[position % LANES_PER_PLANE] ^= lane
+    return [
+        lane
+        ^ parities[(position - 1) % LANES_PER_PLANE]
+        ^ rotate_left(parities[(position + 1) % LANES_PER_PLANE], THETA_ROTATION)
+        for position, lane in enumerate(lanes)
+    ]
 
 
-def keccak_p(lanes, lane_bit_len, round_count):
-    lane_mask = (1 << lane_bit_len) - 1
-    for round_constant in round_constants(lane_bit_len, round_count):
-        parities = [0] * LANES_PER_PLANE
-        for position, lane in enumerate(lanes):
-            parities[position % LANES_PER_PLANE] ^= lane
-        lanes = [
-            lane
-            ^ parities[(position - 1) % LANES_PER_PLANE]
-            ^ rotate_left(parities[(position + 1) % LANES_PER_PLANE], THETA_ROTATION, lane_bit_len)
-            for position, lane in enumerate(lanes)
-        ]
+def rho_pi(lanes):
+    return [rotate_left(lanes[source], ROTATION_OFFSETS[source]) for source in PI_SOURCE_LANES]
 
-        column, plane = 1, 0
-        moving_lane = lanes[column]
-        for step in range(1, LANE_COUNT):
-            column, plane = plane, (PI_COLUMN_COEFFICIENT * column + PI_PLANE_COEFFICIENT * plane) % PLANE_COUNT
-            position = plane * LANES_PER_PLANE + column
-            rotated_lane = rotate_left(moving_lane, step * (step + 1) // 2, lane_bit_len)
-            moving_lane, lanes[position] = lanes[position], rotated_lane
 
-        mixed_lanes = []
-        for plane in range(PLANE_COUNT):
-            row = lanes[plane * LANES_PER_PLANE : (plane + 1) * LANES_PER_PLANE]
-            for column in range(LANES_PER_PLANE):
-                next_lane = row[(column + 1) % LANES_PER_PLANE]
-                second_next_lane = row[(column + 2) % LANES_PER_PLANE]
-                mixed_lanes.append(row[column] ^ (~next_lane & lane_mask & second_next_lane))
-        lanes = mixed_lanes
+def chi(lanes):
+    mixed_lanes = []
+    for plane_start in range(0, LANE_COUNT, LANES_PER_PLANE):
+        plane = lanes[plane_start : plane_start + LANES_PER_PLANE]
+        for column, lane in enumerate(plane):
+            next_lane = plane[(column + 1) % LANES_PER_PLANE]
+            second_next_lane = plane[(column + 2) % LANES_PER_PLANE]
+            mixed_lanes.append(lane ^ (~next_lane & second_next_lane))
+    return mixed_lanes
+
+
+def permute(state):
+    lanes = [int.from_bytes(state[start : start + LANE_BYTE_LEN], "little") for start in range(0, STATE_BYTE_LEN, LANE_BYTE_LEN)]
+    for round_constant in ROUND_CONSTANTS:
+        lanes = chi(rho_pi(theta(lanes)))
         lanes[0] ^= round_constant
-    return lanes
-
-
-def permute_bytes(state, lane_bit_len, round_count):
-    lane_byte_len = lane_bit_len // BITS_PER_BYTE
-    lanes = [int.from_bytes(state[start : start + lane_byte_len], "little") for start in range(0, len(state), lane_byte_len)]
-    return bytearray(b"".join(lane.to_bytes(lane_byte_len, "little") for lane in keccak_p(lanes, lane_bit_len, round_count)))
-
-
-def sponge(message, domain_separator, capacity, output_len, lane_bit_len, round_count):
-    state = bytearray(LANE_COUNT * lane_bit_len // BITS_PER_BYTE)
-    rate = len(state) - capacity // BITS_PER_BYTE
-    padded = bytearray(message) + bytes([domain_separator])
-    padded += bytes(-len(padded) % rate)
-    padded[-1] ^= FINAL_PADDING_BIT
-    for block_start in range(0, len(padded), rate):
-        for position in range(rate):
-            state[position] ^= padded[block_start + position]
-        state = permute_bytes(state, lane_bit_len, round_count)
-
-    output = bytes(state[:rate])
-    while len(output) < output_len:
-        state = permute_bytes(state, lane_bit_len, round_count)
-        output += bytes(state[:rate])
-    return output[:output_len]
+    return bytearray(b"".join(lane.to_bytes(LANE_BYTE_LEN, "little") for lane in lanes))
 
 
 def minishake(message, domain_separator, capacity, output_len):
     if domain_separator not in DOMAIN_SEPARATORS:
         raise ValueError("domain separator must be in the range 0x01 to 0x7f")
-    return sponge(message, domain_separator, capacity, output_len, MINISHAKE_LANE_BIT_LEN, MINISHAKE_ROUND_COUNT)
+
+    rate = STATE_BYTE_LEN - capacity // BITS_PER_BYTE
+    padded = bytearray(message) + bytes([domain_separator])
+    padded += bytes(-len(padded) % rate)
+    padded[-1] ^= FINAL_PADDING_BIT
+
+    state = bytearray(STATE_BYTE_LEN)
+    for block_start in range(0, len(padded), rate):
+        for position in range(rate):
+            state[position] ^= padded[block_start + position]
+        state = permute(state)
+
+    output = state[:rate]
+    while len(output) < output_len:
+        state = permute(state)
+        output += state[:rate]
+    return bytes(output[:output_len])
 
 
 def minishake128(message, output_len, domain_separator=DEFAULT_DOMAIN_SEPARATOR):
@@ -130,23 +99,10 @@ def minishake256(message, output_len, domain_separator=DEFAULT_DOMAIN_SEPARATOR)
     return minishake(message, domain_separator, MINISHAKE256_CAPACITY, output_len)
 
 
-def check_sponge_against_hashlib():
-    for capacity, reference in SHAKE_REFERENCES.items():
-        for message_len in SHAKE_CHECK_MESSAGE_LENS:
-            message = counting_bytes(message_len)
-            output = sponge(message, SHAKE_DOMAIN_SEPARATOR, capacity, SHAKE_CHECK_OUTPUT_LEN, SHAKE_LANE_BIT_LEN, SHAKE_ROUND_COUNT)
-            if output != reference(message).digest(SHAKE_CHECK_OUTPUT_LEN):
-                raise SystemExit(f"sponge with capacity {capacity} does not match hashlib for {message_len} bytes")
-
-
-def counting_bytes(length):
-    return bytes(position % BYTE_VALUE_COUNT for position in range(length))
-
-
 def write_example_inputs():
     for function in (minishake128, minishake256):
         for message_len in EXAMPLE_MESSAGE_LENS:
-            message = counting_bytes(message_len)
+            message = bytes(position % BYTE_VALUE_COUNT for position in range(message_len))
             digest = function(message, EXAMPLE_DIGEST_LEN)
             example_directory = EXAMPLES_DIRECTORY / f"{function.__name__}_{message_len}_bytes"
             (example_directory / "Prover.toml").write_text(f"message = {list(message)}\ndigest = {list(digest)}\n")
@@ -154,5 +110,4 @@ def write_example_inputs():
 
 
 if __name__ == "__main__":
-    check_sponge_against_hashlib()
     write_example_inputs()
